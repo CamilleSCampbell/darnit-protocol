@@ -8,7 +8,11 @@ It is the "yellow paper" to the darnit whitepaper. The whitepaper explains *why*
 
 > AI will write the jokes. Humans decide what's funny. darnit keeps it that way.
 
-Status: **v0.1 draft, private.** Nothing here is final until it is published.
+Status: **v0.1 public draft. Feedback welcome.** Anything here can change through a DIP (see below).
+
+- See it running: [darnit Lab](https://darnit.ai/lab), with live rankings and preregistered studies
+- Read the why: *darnit: A Protocol for Verified Human Judgment of AI Character* (whitepaper, Dec 2026)
+- Play the games: [darnit.ai](https://darnit.ai)
 
 ---
 
@@ -88,4 +92,4 @@ Open a DIP (see [`dips/DIP-0001-process.md`](dips/DIP-0001-process.md)). Changes
 
 ## License
 
-See [`LICENSE.md`](LICENSE.md).
+The specification (`SPEC.md`, `schemas/`, `dips/`, `test-vectors/`, `examples/`, `research/`) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so anyone can implement the protocol. The code (`reference/`, `tools/`, `tests/`) is under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). See [`LICENSE.md`](LICENSE.md).
