@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-10, draft)
+
+- DIP-0005 (draft): interoperability. Optional `outputs[].c2pa_manifest_hash`; bridging score and attestation export in `reference/python/darnit_protocol/interop.py`; SPEC §10a on evaluation-framework tasks and the MCP connector.
+
 ## 0.1.3 (2026-12-10, draft)
 
 - DIP-0003 (draft): manipulation index study standard. New study fields `standard`, `deception`, `topic_stakes`; reaction field `debriefed`; `APPLY` rejects undebriefed reactions in deception studies (`NOT_DEBRIEFED`).

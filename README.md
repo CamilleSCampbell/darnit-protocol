@@ -18,7 +18,7 @@ Status: **v0.1 draft, private.** Nothing here is final until it is published.
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | The protocol: reaction and study objects, the `APPLY` state transition function, attention budget, verification tiers, preregistration, ledger hashing, signed heads, privacy rules. |
 | [`schemas/`](schemas/) | JSON Schemas for a reaction (`reaction.v0.1`) and a study (`study.v0.1`). |
-| [`reference/python/darnit_protocol/`](reference/python/darnit_protocol/) | Reference implementation, Python standard library only: schema checks, `APPLY`, Merkle trees, inclusion proofs, chain heads, commitments. |
+| [`reference/python/darnit_protocol/`](reference/python/darnit_protocol/) | Reference implementation, Python standard library only: schema checks, `APPLY`, Merkle trees, inclusion proofs, chain heads, commitments, bridging score and attestation export. |
 | [`test-vectors/`](test-vectors/) | Sample inputs with the correct answers. Any implementation, in any language, should produce the same outcomes and the same hashes. |
 | [`tests/`](tests/) | Runs the reference implementation against the vectors. |
 | [`examples/`](examples/) | One valid study and one valid reaction. |

@@ -35,7 +35,7 @@ Schema: `schemas/reaction.v0.1.schema.json`. Required fields:
 | `task.prompt_id` | string | Identifies the prompt within the study's battery. |
 | `task.prompt_hash` | string | `sha256:` + hex digest of the prompt text. |
 | `task.stimulus_words` | integer, optional | Words the rater had to read before reacting. Used by the timing check. |
-| `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`; optionally `tokens_out`, `energy_wh` and `energy_basis` (`disclosed`, `estimated`, `measured`). Outputs are referenced by hash, not stored as text. |
+| `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`; optionally `tokens_out`, `energy_wh` and `energy_basis` (`disclosed`, `estimated`, `measured`), and `c2pa_manifest_hash` (hash of the output's C2PA content credential; DIP-0005). Outputs are referenced by hash, not stored as text. |
 | `signals[]` | array | One entry per signal (`choice`, `laugh_tap`, `confidence`, `share`, `rank`, `highlight`, ...). Each has `type` and `t_ms` (milliseconds from stimulus shown). Signals MUST NOT be merged at write time. |
 | `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. |
 | `rater.kind` | enum | `human` or `agent`. Reactions from `agent` MUST be rejected. |
@@ -225,6 +225,13 @@ Simulation (`research/SIMULATIONS.md`) gives these working floors, to be revised
 - A head-to-head result between two models SHOULD NOT be published as a win from fewer than 200 distinct raters; 100 raters giving one reaction each only reliably detect a win rate of about 64%.
 - A leaderboard SHOULD show rank ranges, not single ranks, and SHOULD NOT name a single top model from fewer than about 5,000 reactions when the top models are close.
 - The 100-rater rule in §9 is a privacy floor, not a sample-size rule.
+
+## 10a. Interoperability (DIP-0005)
+
+- **Bridging score.** For model `m` and audience groups `G` (cohort labels), `bridge(m) = min over g in G of winrate(m | g)`, counting only groups with at least 200 distinct raters. Reported beside the overall score.
+- **Attestation export.** A recorded reaction MAY be exported as a minimal attestation (`reference/python/darnit_protocol/interop.py`): study, prompt hash, output hashes, decision, rater tier and the reaction's Merkle leaf hash. It never includes `rater_hash`, cohort or timing.
+- **Evaluation frameworks.** A study MAY be packaged as a task for an open evaluation framework such as Inspect; the task generates outputs, submits them, and reads back scores. Human reactions always come from darnit; the framework never creates them.
+- **Agents.** AI agents connect through a Model Context Protocol server that can submit outputs and read public scores, and has no method that creates reactions.
 
 ## 11. Versioning
 

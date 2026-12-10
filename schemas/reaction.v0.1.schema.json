@@ -101,6 +101,10 @@
               "estimated",
               "measured"
             ]
+          },
+          "c2pa_manifest_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
           }
         }
       }

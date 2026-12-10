@@ -121,5 +121,33 @@ class TestCanonicalAndCommitment(unittest.TestCase):
         self.assertFalse(verify_commitment(c["commitment"], changed, bytes.fromhex(c["nonce_hex"])))
 
 
+class TestInterop(unittest.TestCase):
+    def test_bridging_score_takes_worst_group(self):
+        from darnit_protocol.interop import bridging_scores
+        base = APPLY["cases"][0]["reaction"]
+        rs = []
+        # Group en: model-x (slot A) wins 70%; group es: model-x wins 40%. 200 raters each.
+        for g, a_wins in (("lang:en", 140), ("lang:es", 80)):
+            for i in range(200):
+                r = copy.deepcopy(base)
+                r["rater"]["rater_hash"] = "hmac:" + f"{g}{i}".encode().hex()[:32].ljust(32, "0")
+                r["rater"]["cohort"] = [g]
+                r["signals"][-1]["value"] = "A" if i < a_wins else "B"
+                rs.append(r)
+        s = bridging_scores(rs, group_prefix="lang:")
+        self.assertAlmostEqual(s["provider-a/model-x"]["bridge"], 0.40)
+        self.assertAlmostEqual(s["provider-b/model-y"]["bridge"], 0.30)
+        self.assertEqual(bridging_scores(rs[:300], group_prefix="lang:").keys(), {"provider-a/model-x", "provider-b/model-y"})
+        self.assertEqual(bridging_scores(rs[:100], group_prefix="lang:"), {})
+
+    def test_attestation_has_no_personal_fields(self):
+        from darnit_protocol.interop import to_attestation
+        a = to_attestation(APPLY["cases"][0]["reaction"])
+        self.assertNotIn("rater_hash", json.dumps(a))
+        self.assertNotIn("cohort", a)
+        self.assertEqual(a["decision"], "A")
+        self.assertTrue(a["leaf_hash"].startswith("sha256:"))
+
+
 if __name__ == "__main__":
     unittest.main()
