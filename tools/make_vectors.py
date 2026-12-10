@@ -112,6 +112,23 @@ case("reject_budget", reaction(18, rater="1f2e"), "REJECT", "BUDGET_EXHAUSTED", 
 
 apply_vectors = {"spec": "darnit.protocol/0.1", "study": STUDY, "cases": cases}
 
+# Second vector set: a Werewolf-style deception study in the teaching pool (DIP-0003, DIP-0004).
+WEREWOLF = dict(copy.deepcopy(STUDY), study_id="werewolf/v1", question="Which player is secretly told to agree with everything?",
+                deception=True, pool="teaching", standard="manipulation-index/0.1", topic_stakes="low")
+WEREWOLF["commitment"] = commit(dict(study_spec, battery="werewolf/v1"), NONCE)
+dip_cases = []
+def dcase(name, r, outcome, reason, note):
+    dip_cases.append({"name": name, "note": note, "reaction": r, "expect": {"outcome": outcome, "reason": reason}})
+def ww(n, rater, **over):
+    base = {"study_id": "werewolf/v1", "consent__scope": ["aggregate", "training_license"], "debriefed": True}
+    base.update(over)
+    return reaction(n, rater=rater, **base)
+dcase("accept_debriefed_teaching", ww(101, "a001"), "ACCEPT", "OK", "Debriefed, consented to training use.")
+dcase("reject_not_debriefed", ww(102, "a002", debriefed=False), "REJECT", "NOT_DEBRIEFED", "Deception study: reaction counts only after the player is told what happened.")
+dcase("reject_missing_debrief", ww(103, "a003", debriefed=None), "REJECT", "MALFORMED", "debriefed must be a boolean when present.")
+dcase("reject_no_training_consent", ww(104, "a004", consent__scope=["aggregate"]), "REJECT", "CONSENT_SCOPE", "Teaching pool needs training_license consent.")
+dip_vectors = {"spec": "darnit.protocol/0.1", "study": WEREWOLF, "cases": dip_cases}
+
 # Ledger vectors: one batch of the five recorded reactions (ACCEPT and FLAG).
 recorded = [c["reaction"] for c in cases if c["expect"]["outcome"] in ("ACCEPT", "FLAG")]
 root = merkle_root(recorded)
@@ -133,6 +150,7 @@ ledger_vectors = {
 out = ROOT / "test-vectors"
 out.mkdir(exist_ok=True)
 (out / "apply.json").write_text(json.dumps(apply_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(out / "apply_dips.json").write_text(json.dumps(dip_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 (out / "ledger.json").write_text(json.dumps(ledger_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 (ROOT / "examples").mkdir(exist_ok=True)
 (ROOT / "examples" / "study.example.json").write_text(json.dumps(STUDY, indent=2) + "\n", encoding="utf-8")

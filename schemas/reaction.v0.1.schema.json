@@ -176,7 +176,8 @@
             "enum": [
               "aggregate",
               "research_release",
-              "commercial_license"
+              "commercial_license",
+              "training_license"
             ]
           },
           "uniqueItems": true
@@ -211,6 +212,9 @@
     "created_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "debriefed": {
+      "type": "boolean"
     }
   }
 }

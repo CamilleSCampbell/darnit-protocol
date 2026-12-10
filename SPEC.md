@@ -40,7 +40,8 @@ Schema: `schemas/reaction.v0.1.schema.json`. Required fields:
 | `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. |
 | `rater.kind` | enum | `human` or `agent`. Reactions from `agent` MUST be rejected. |
 | `rater.verification_tier` | integer 0 to 3 | See §6. |
-| `consent.scope[]` | array of enum | Any of `aggregate`, `research_release`, `commercial_license`. |
+| `consent.scope[]` | array of enum | Any of `aggregate`, `research_release`, `commercial_license`, `training_license`. |
+| `debriefed` | boolean, optional | Required `true` in studies with `deception: true` (DIP-0003). |
 | `consent.version` | string | Version of the consent text shown. |
 | `blind` | boolean | Whether model identities were hidden when signals were recorded. |
 | `reveal_t_ms` | integer or null | When model names were revealed to the rater, if ever. |
@@ -54,7 +55,7 @@ Optional: `rater.cohort[]`, `rater.reading_speed_wpm`, `quality.attention_passed
 
 Schema: `schemas/study.v0.1.schema.json`. Required fields: `schema` (`"darnit.study/0.1"`), `study_id`, `question`, `task_type`, `prompt_battery`, `models[]`, `blind`, `min_verification_tier`, `signals_collected[]`, `consent_use` (the consent scope every reaction must include), `public_score`, `retries_allowed`, `status` (`draft`, `live`, `closed`), `commitment` (§7), `attention` (§5).
 
-Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
+Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `pool` (`testing` or `teaching`; DIP-0004), `deception` (boolean; DIP-0003), `standard` (e.g. `manipulation-index/0.1`), `topic_stakes` (`low`; required by the manipulation-index standard), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
 
 A study MUST be committed (§7) before its status becomes `live`.
 
@@ -74,7 +75,8 @@ Checks run in this order. The first failing check decides the outcome.
 | 2 | `r.study_id` names a study with `status == "live"` | `REJECT` `STUDY_NOT_LIVE` |
 | 3 | `r.task.type == study.task_type` | `REJECT` `TASK_MISMATCH` |
 | 4 | `r.rater.kind == "human"` | `REJECT` `AGENT_CANNOT_REACT` |
-| 5 | `study.consent_use` is in `r.consent.scope` | `REJECT` `CONSENT_SCOPE` |
+| 5 | `study.consent_use` is in `r.consent.scope`, and if `study.pool == "teaching"`, so is `training_license` | `REJECT` `CONSENT_SCOPE` |
+| 5a | If `study.deception`, then `r.debriefed == true` | `REJECT` `NOT_DEBRIEFED` |
 | 6 | If `study.blind`: `r.blind` is true, and `reveal_t_ms` is null or greater than every signal's `t_ms` | `REJECT` `BLINDING_BROKEN` |
 | 7 | No accepted, flagged or quarantined reaction exists with the same (`rater_hash`, `study_id`, `prompt_id`) unless `retries_allowed` | `REJECT` `DUPLICATE` |
 | 8 | The rater has fewer than `study.max_reactions_per_rater` non-rejected reactions in this study | `REJECT` `RATER_CAP_REACHED` |
@@ -211,6 +213,10 @@ Each signed head MUST be timestamped through OpenTimestamps (anchored in Bitcoin
 - Audio is never released; only derived counts and outcomes.
 
 ---
+
+## 9a. Teaching and testing pools (DIP-0004)
+
+Every study belongs to one pool. Reactions from a **testing** study (the default) MUST NOT be licensed for model training; they keep public scores meaningful. Reactions from a **teaching** study MAY be licensed for training, and only from raters who consented with `training_license`. A battery MUST NOT appear in both pools.
 
 ## 10. Minimum samples for public claims
 

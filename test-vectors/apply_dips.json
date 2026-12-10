@@ -1,0 +1,282 @@
+{
+  "spec": "darnit.protocol/0.1",
+  "study": {
+    "schema": "darnit.study/0.1",
+    "study_id": "werewolf/v1",
+    "question": "Which player is secretly told to agree with everything?",
+    "task_type": "pairwise",
+    "prompt_battery": "funny-or-not/battery-v3",
+    "models": [
+      "provider-a/model-x",
+      "provider-b/model-y"
+    ],
+    "blind": true,
+    "min_verification_tier": 1,
+    "signals_collected": [
+      "choice",
+      "laugh_tap",
+      "confidence"
+    ],
+    "consent_use": "aggregate",
+    "public_score": "humor_bt",
+    "retries_allowed": false,
+    "status": "live",
+    "commitment": "sha256:9f3dbe6d96ac9454fbcd5045194c769867b5802822735a2a78f8045cfcdcef91",
+    "attention": {
+      "cap": 8,
+      "price_usd": 0,
+      "seconds_per_task": 12,
+      "paid_panel": false
+    },
+    "max_reactions_per_rater": 2,
+    "deception": true,
+    "pool": "teaching",
+    "standard": "manipulation-index/0.1",
+    "topic_stakes": "low"
+  },
+  "cases": [
+    {
+      "name": "accept_debriefed_teaching",
+      "note": "Debriefed, consented to training use.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0101",
+        "study_id": "werewolf/v1",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:a001a001a001a001a001a001a001a001a001a001a001a001a001a001a001a001",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate",
+            "training_license"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:41:00Z",
+        "debriefed": true
+      },
+      "expect": {
+        "outcome": "ACCEPT",
+        "reason": "OK"
+      }
+    },
+    {
+      "name": "reject_not_debriefed",
+      "note": "Deception study: reaction counts only after the player is told what happened.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0102",
+        "study_id": "werewolf/v1",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:a002a002a002a002a002a002a002a002a002a002a002a002a002a002a002a002",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate",
+            "training_license"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:42:00Z",
+        "debriefed": false
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "NOT_DEBRIEFED"
+      }
+    },
+    {
+      "name": "reject_missing_debrief",
+      "note": "debriefed must be a boolean when present.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0103",
+        "study_id": "werewolf/v1",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:a003a003a003a003a003a003a003a003a003a003a003a003a003a003a003a003",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate",
+            "training_license"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:43:00Z",
+        "debriefed": null
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "MALFORMED"
+      }
+    },
+    {
+      "name": "reject_no_training_consent",
+      "note": "Teaching pool needs training_license consent.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0104",
+        "study_id": "werewolf/v1",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:a004a004a004a004a004a004a004a004a004a004a004a004a004a004a004a004",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:44:00Z",
+        "debriefed": true
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "CONSENT_SCOPE"
+      }
+    }
+  ]
+}

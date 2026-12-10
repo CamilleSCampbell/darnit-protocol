@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-10, draft)
+
+- DIP-0003 (draft): manipulation index study standard. New study fields `standard`, `deception`, `topic_stakes`; reaction field `debriefed`; `APPLY` rejects undebriefed reactions in deception studies (`NOT_DEBRIEFED`).
+- DIP-0004 (draft): teaching and testing pools. Study field `pool`, consent scope `training_license`; SPEC §9a.
+- New vector set `test-vectors/apply_dips.json`.
+
 ## 0.1.2 (2026-12-10, draft)
 
 - DIP-0002 (draft): optional energy fields per output (`tokens_out`, `energy_wh`, `energy_basis`), optional study `compute` budget, and a second non-blockchain anchor for signed heads (SPEC §5.1).

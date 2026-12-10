@@ -56,6 +56,10 @@ def apply(state, r):
         return REJECT, "AGENT_CANNOT_REACT", state
     if study["consent_use"] not in r["consent"]["scope"]:
         return REJECT, "CONSENT_SCOPE", state
+    if study.get("pool") == "teaching" and "training_license" not in r["consent"]["scope"]:
+        return REJECT, "CONSENT_SCOPE", state
+    if study.get("deception") and r.get("debriefed") is not True:
+        return REJECT, "NOT_DEBRIEFED", state
     if study["blind"]:
         reveal = r.get("reveal_t_ms")
         if not r["blind"] or (reveal is not None and any(s["t_ms"] >= reveal for s in r["signals"])):

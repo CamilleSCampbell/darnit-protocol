@@ -18,6 +18,7 @@ from darnit_protocol import (  # noqa: E402
 from darnit_protocol.ledger import batch_order  # noqa: E402
 
 APPLY = json.loads((ROOT / "test-vectors" / "apply.json").read_text(encoding="utf-8"))
+DIPS = json.loads((ROOT / "test-vectors" / "apply_dips.json").read_text(encoding="utf-8"))
 LEDGER = json.loads((ROOT / "test-vectors" / "ledger.json").read_text(encoding="utf-8"))
 
 
@@ -42,6 +43,14 @@ class TestApply(unittest.TestCase):
     def test_cases_in_order(self):
         state = LedgerState(studies={APPLY["study"]["study_id"]: APPLY["study"]})
         for c in APPLY["cases"]:
+            with self.subTest(c["name"]):
+                outcome, reason, state = apply(state, c["reaction"])
+                self.assertEqual((outcome, reason), (c["expect"]["outcome"], c["expect"]["reason"]), c["note"])
+
+    def test_dip_cases(self):
+        self.assertEqual(validate_study(DIPS["study"]), [])
+        state = LedgerState(studies={DIPS["study"]["study_id"]: DIPS["study"]})
+        for c in DIPS["cases"]:
             with self.subTest(c["name"]):
                 outcome, reason, state = apply(state, c["reaction"])
                 self.assertEqual((outcome, reason), (c["expect"]["outcome"], c["expect"]["reason"]), c["note"])

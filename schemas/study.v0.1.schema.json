@@ -71,7 +71,8 @@
       "enum": [
         "aggregate",
         "research_release",
-        "commercial_license"
+        "commercial_license",
+        "training_license"
       ]
     },
     "public_score": {
@@ -162,6 +163,23 @@
           "type": "boolean"
         }
       }
+    },
+    "pool": {
+      "enum": [
+        "testing",
+        "teaching"
+      ]
+    },
+    "deception": {
+      "type": "boolean"
+    },
+    "standard": {
+      "type": "string"
+    },
+    "topic_stakes": {
+      "enum": [
+        "low"
+      ]
     }
   }
 }

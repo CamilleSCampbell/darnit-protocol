@@ -37,7 +37,7 @@ Status: **v0.1 draft, private.** Nothing here is final until it is published.
    | `ACCEPT` | Recorded and counted in public scores |
    | `FLAG` | Recorded, but excluded from scores (too fast, failed an attention check) |
    | `QUARANTINE` | Kept for research only (verification tier too low) |
-   | `REJECT` | Not stored (agent, no consent, blinding broken, duplicate, rater cap reached, budget used up) |
+   | `REJECT` | Not stored (agent, no consent, not debriefed, blinding broken, duplicate, rater cap reached, budget used up) |
 
 4. Each day's recorded reactions become a **Merkle tree**. Its root is chained to the previous day's, signed with darnit's key, timestamped in Bitcoin through OpenTimestamps, and published. Anyone can prove a single reaction is in a batch with about 20 hashes.
 
