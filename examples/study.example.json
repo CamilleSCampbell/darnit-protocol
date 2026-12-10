@@ -21,9 +21,10 @@
   "status": "live",
   "commitment": "sha256:b02a79dfc334e32c872c07e148e1f582a9c5583f837175f1979fcd6f8ee494b5",
   "attention": {
-    "cap": 5,
+    "cap": 8,
     "price_usd": 0,
     "seconds_per_task": 12,
     "paid_panel": false
-  }
+  },
+  "max_reactions_per_rater": 2
 }

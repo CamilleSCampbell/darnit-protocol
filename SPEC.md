@@ -54,7 +54,7 @@ Optional: `rater.cohort[]`, `rater.reading_speed_wpm`, `quality.attention_passed
 
 Schema: `schemas/study.v0.1.schema.json`. Required fields: `schema` (`"darnit.study/0.1"`), `study_id`, `question`, `task_type`, `prompt_battery`, `models[]`, `blind`, `min_verification_tier`, `signals_collected[]`, `consent_use` (the consent scope every reaction must include), `public_score`, `retries_allowed`, `status` (`draft`, `live`, `closed`), `commitment` (§7), `attention` (§5).
 
-Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean).
+Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
 
 A study MUST be committed (§7) before its status becomes `live`.
 
@@ -77,10 +77,11 @@ Checks run in this order. The first failing check decides the outcome.
 | 5 | `study.consent_use` is in `r.consent.scope` | `REJECT` `CONSENT_SCOPE` |
 | 6 | If `study.blind`: `r.blind` is true, and `reveal_t_ms` is null or greater than every signal's `t_ms` | `REJECT` `BLINDING_BROKEN` |
 | 7 | No accepted, flagged or quarantined reaction exists with the same (`rater_hash`, `study_id`, `prompt_id`) unless `retries_allowed` | `REJECT` `DUPLICATE` |
-| 8 | The study's attention budget is not exhausted (§5) | `REJECT` `BUDGET_EXHAUSTED` |
-| 9 | `r.rater.verification_tier >= study.min_verification_tier` | `QUARANTINE` `TIER_BELOW_MINIMUM` |
-| 10 | Timing: the first decision signal's `t_ms >= t_min` (below) | `FLAG` `TOO_FAST` |
-| 11 | Quality: `attention_passed` and `calibration_passed` are not `false` | `FLAG` `QUALITY_CHECK_FAILED` |
+| 8 | The rater has fewer than `study.max_reactions_per_rater` non-rejected reactions in this study | `REJECT` `RATER_CAP_REACHED` |
+| 9 | The study's attention budget is not exhausted (§5) | `REJECT` `BUDGET_EXHAUSTED` |
+| 10 | `r.rater.verification_tier >= study.min_verification_tier` | `QUARANTINE` `TIER_BELOW_MINIMUM` |
+| 11 | Timing: the first decision signal's `t_ms >= t_min` (below) | `FLAG` `TOO_FAST` |
+| 12 | Quality: `attention_passed` and `calibration_passed` are not `false` | `FLAG` `QUALITY_CHECK_FAILED` |
 | — | All checks pass | `ACCEPT` |
 
 Meaning of outcomes:
@@ -95,10 +96,10 @@ ACCEPT and FLAG each draw one unit of the study's attention budget. QUARANTINE a
 **Timing bound.** Let `w = task.stimulus_words` and `v = rater.reading_speed_wpm` (default 238). Then
 
 ```
-t_min = 60000 * w / (2 * v)   milliseconds
+t_min = 60000 * w / (3 * v)   milliseconds
 ```
 
-that is, the time to read the stimulus at twice the rater's reading speed. If `stimulus_words` is absent, `t_min = 0`. The decision signal is the first signal of type `choice`, `rank` or `binary`.
+that is, the time to read the stimulus at three times the rater's reading speed. (v0.1 drafts used twice; simulation showed that flagged about 11 to 13% of honest humans on 60 to 120-word stimuli. See `research/SIMULATIONS.md`.) If `stimulus_words` is absent, `t_min = 0`. The decision signal is the first signal of type `choice`, `rank` or `binary`.
 
 **No edits.** `APPLY` never edits or deletes an accepted reaction. The single exception is consent withdrawal, which is itself logged as a `withdrawal` event that removes the rater's reactions from future scores and releases.
 
@@ -205,7 +206,15 @@ Each signed head MUST be timestamped through OpenTimestamps (anchored in Bitcoin
 
 ---
 
-## 10. Versioning
+## 10. Minimum samples for public claims
+
+Simulation (`research/SIMULATIONS.md`) gives these working floors, to be revised with real data:
+
+- A head-to-head result between two models SHOULD NOT be published as a win from fewer than 200 distinct raters; 100 raters giving one reaction each only reliably detect a win rate of about 64%.
+- A leaderboard SHOULD show rank ranges, not single ranks, and SHOULD NOT name a single top model from fewer than about 5,000 reactions when the top models are close.
+- The 100-rater rule in §9 is a privacy floor, not a sample-size rule.
+
+## 11. Versioning
 
 - `schema` strings carry a major.minor version. A minor version MAY add optional fields. A major version MAY change required fields.
 - Every public score records the batch range it was computed from and the version of the scoring code.

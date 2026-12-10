@@ -47,7 +47,8 @@ STUDY = {
     "retries_allowed": False,
     "status": "live",
     "commitment": commit(study_spec, NONCE),
-    "attention": {"cap": 5, "price_usd": 0, "seconds_per_task": 12, "paid_panel": False},
+    "attention": {"cap": 8, "price_usd": 0, "seconds_per_task": 12, "paid_panel": False},
+    "max_reactions_per_rater": 2,
 }
 
 
@@ -93,7 +94,7 @@ def case(name, r, outcome, reason, note):
 case("accept_basic", reaction(1), "ACCEPT", "OK", "Tier 2 human, consent ok, blind, plausible timing.")
 case("quarantine_tier0", reaction(2, rater="9032", tier=0), "QUARANTINE", "TIER_BELOW_MINIMUM", "Tier 0 is kept for research, never scored.")
 case("reject_duplicate", reaction(3, choice_ms=7000), "REJECT", "DUPLICATE", "Same rater, same study, same prompt as accept_basic.")
-case("flag_too_fast", reaction(4, rater="2210", choice_ms=400, words=60), "FLAG", "TOO_FAST", "60 words need at least 7563 ms at 2x 238 wpm.")
+case("flag_too_fast", reaction(4, rater="2210", choice_ms=400, words=60), "FLAG", "TOO_FAST", "60 words need at least 5042 ms at 3x 238 wpm.")
 case("reject_agent", reaction(5, rater="aa01", rater__kind="agent"), "REJECT", "AGENT_CANNOT_REACT", "An agent can submit but never react.")
 case("reject_consent", reaction(6, rater="bb02", consent__scope=["research_release"]), "REJECT", "CONSENT_SCOPE", "Study needs 'aggregate' consent.")
 case("reject_blinding", reaction(7, rater="cc03", reveal_t_ms=100), "REJECT", "BLINDING_BROKEN", "Model names revealed before the choice.")
@@ -102,8 +103,12 @@ case("reject_wrong_study", reaction(9, rater="ee05", study_id="no-such-study"), 
 case("reject_task_mismatch", reaction(10, rater="ff06", task__type="binary"), "REJECT", "TASK_MISMATCH", "Study is pairwise.")
 case("flag_attention", reaction(11, rater="1a2b", quality={"attention_passed": False}), "FLAG", "QUALITY_CHECK_FAILED", "Failed an attention item.")
 case("accept_second", reaction(12, rater="3c4d"), "ACCEPT", "OK", "Different rater, same prompt.")
-case("accept_third", reaction(13, rater="5e6f"), "ACCEPT", "OK", "Uses the 5th and last unit of the attention cap.")
-case("reject_budget", reaction(14, rater="7a8b"), "REJECT", "BUDGET_EXHAUSTED", "Cap is 5; ACCEPT and FLAG draw units, QUARANTINE does not.")
+case("accept_third", reaction(13, rater="5e6f"), "ACCEPT", "OK", "Fifth unit of the attention budget.")
+case("accept_same_rater_new_prompt", reaction(14, rater="5e6f", task__prompt_id="p_0413"), "ACCEPT", "OK", "Same rater, different prompt: allowed up to max_reactions_per_rater (2).")
+case("reject_rater_cap", reaction(15, rater="5e6f", task__prompt_id="p_0414"), "REJECT", "RATER_CAP_REACHED", "Third reaction from one rater in a study capped at 2.")
+case("accept_seventh", reaction(16, rater="7a8b"), "ACCEPT", "OK", "Seventh unit.")
+case("accept_eighth", reaction(17, rater="9c0d"), "ACCEPT", "OK", "Eighth and last unit of the attention cap.")
+case("reject_budget", reaction(18, rater="1f2e"), "REJECT", "BUDGET_EXHAUSTED", "Cap is 8; ACCEPT and FLAG draw units, QUARANTINE does not.")
 
 apply_vectors = {"spec": "darnit.protocol/0.1", "study": STUDY, "cases": cases}
 

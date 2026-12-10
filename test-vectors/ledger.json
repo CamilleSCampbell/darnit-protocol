@@ -8,10 +8,13 @@
     "rx_0004",
     "rx_0011",
     "rx_0012",
-    "rx_0013"
+    "rx_0013",
+    "rx_0014",
+    "rx_0016",
+    "rx_0017"
   ],
-  "merkle_root_hex": "980bbc00af37c9b16e309900f0f32ecaffc7603e55ee275f8c558ab8e814e400",
-  "head_hex": "bc50fb10395157d68b5e64067e7d33dfd63606dc4b7816e08623eac8b9b2c722",
+  "merkle_root_hex": "208d2c662311fce533f5cbde9d885a76b2ca1ab7cc324d853603b038f622caea",
+  "head_hex": "c3df512474c3445d5eb59f12dc7cf3873bec34f06767abbada94e68052bee919",
   "empty_batch_root_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "commitment": {
     "spec": {

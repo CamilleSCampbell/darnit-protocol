@@ -42,6 +42,7 @@
         "lang": { "type": "string" }
       }
     },
-    "holdout": { "type": "boolean" }
+    "holdout": { "type": "boolean" },
+    "max_reactions_per_rater": { "type": "integer", "minimum": 1 }
   }
 }

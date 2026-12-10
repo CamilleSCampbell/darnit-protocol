@@ -7,6 +7,7 @@ from .schema import validate_reaction
 ACCEPT, FLAG, QUARANTINE, REJECT = "ACCEPT", "FLAG", "QUARANTINE", "REJECT"
 
 DEFAULT_WPM = 238
+TIMING_MULTIPLIER = 3
 DECISION_SIGNALS = ("choice", "rank", "binary")
 
 
@@ -19,6 +20,7 @@ class LedgerState:
     quarantine: list = field(default_factory=list)     # QUARANTINE reactions (never in a batch)
     seen: set = field(default_factory=set)             # (rater_hash, study_id, prompt_id)
     used: dict = field(default_factory=dict)           # study_id -> attention units drawn
+    per_rater: dict = field(default_factory=dict)      # (rater_hash, study_id) -> non-rejected reactions
 
     def scored(self):
         """Reactions that count toward public scores: ACCEPT only."""
@@ -30,7 +32,7 @@ def t_min_ms(reaction):
     if not words:
         return 0
     wpm = reaction["rater"].get("reading_speed_wpm") or DEFAULT_WPM
-    return 60000 * words / (2 * wpm)
+    return 60000 * words / (TIMING_MULTIPLIER * wpm)
 
 
 def _decision_time(reaction):
@@ -62,11 +64,16 @@ def apply(state, r):
     key = (r["rater"]["rater_hash"], r["study_id"], r["task"]["prompt_id"])
     if key in state.seen and not study["retries_allowed"]:
         return REJECT, "DUPLICATE", state
+    rkey = (r["rater"]["rater_hash"], r["study_id"])
+    cap = study.get("max_reactions_per_rater")
+    if cap is not None and state.per_rater.get(rkey, 0) >= cap:
+        return REJECT, "RATER_CAP_REACHED", state
     if state.used.get(r["study_id"], 0) >= study["attention"]["cap"]:
         return REJECT, "BUDGET_EXHAUSTED", state
 
     new = copy.deepcopy(state)
     new.seen.add(key)
+    new.per_rater[rkey] = new.per_rater.get(rkey, 0) + 1
 
     if r["rater"]["verification_tier"] < study["min_verification_tier"]:
         new.quarantine.append(r)
