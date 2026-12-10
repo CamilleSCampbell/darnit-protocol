@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-10, draft)
+
+- DIP-0002 (draft): optional energy fields per output (`tokens_out`, `energy_wh`, `energy_basis`), optional study `compute` budget, and a second non-blockchain anchor for signed heads (SPEC §5.1).
+
 ## 0.1.1 (2026-12-10, draft)
 
 Changes from simulation (`research/SIMULATIONS.md`):

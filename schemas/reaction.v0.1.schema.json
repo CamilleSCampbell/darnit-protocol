@@ -3,21 +3,62 @@
   "$id": "https://darnit.ai/schemas/reaction.v0.1.schema.json",
   "title": "darnit reaction v0.1",
   "type": "object",
-  "required": ["schema", "reaction_id", "study_id", "task", "outputs", "signals", "rater", "consent", "blind", "created_at"],
+  "required": [
+    "schema",
+    "reaction_id",
+    "study_id",
+    "task",
+    "outputs",
+    "signals",
+    "rater",
+    "consent",
+    "blind",
+    "created_at"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "darnit.reaction/0.1" },
-    "reaction_id": { "type": "string", "minLength": 1 },
-    "study_id": { "type": "string", "minLength": 1 },
+    "schema": {
+      "const": "darnit.reaction/0.1"
+    },
+    "reaction_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "study_id": {
+      "type": "string",
+      "minLength": 1
+    },
     "task": {
       "type": "object",
-      "required": ["type", "prompt_id", "prompt_hash"],
+      "required": [
+        "type",
+        "prompt_id",
+        "prompt_hash"
+      ],
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["pairwise", "rank", "binary", "free_text_match", "dialogue", "social_deduction"] },
-        "prompt_id": { "type": "string", "minLength": 1 },
-        "prompt_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-        "stimulus_words": { "type": "integer", "minimum": 0 }
+        "type": {
+          "enum": [
+            "pairwise",
+            "rank",
+            "binary",
+            "free_text_match",
+            "dialogue",
+            "social_deduction"
+          ]
+        },
+        "prompt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "stimulus_words": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "outputs": {
@@ -25,13 +66,42 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["slot", "model", "version", "output_hash"],
+        "required": [
+          "slot",
+          "model",
+          "version",
+          "output_hash"
+        ],
         "additionalProperties": false,
         "properties": {
-          "slot": { "type": "string" },
-          "model": { "type": "string" },
-          "version": { "type": "string" },
-          "output_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+          "slot": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "output_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "tokens_out": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "energy_wh": {
+            "type": "number",
+            "minimum": 0
+          },
+          "energy_basis": {
+            "enum": [
+              "disclosed",
+              "estimated",
+              "measured"
+            ]
+          }
         }
       }
     },
@@ -40,48 +110,107 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["type", "t_ms"],
+        "required": [
+          "type",
+          "t_ms"
+        ],
         "properties": {
-          "type": { "type": "string" },
-          "t_ms": { "type": "integer", "minimum": 0 }
+          "type": {
+            "type": "string"
+          },
+          "t_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       }
     },
     "rater": {
       "type": "object",
-      "required": ["rater_hash", "kind", "verification_tier"],
+      "required": [
+        "rater_hash",
+        "kind",
+        "verification_tier"
+      ],
       "additionalProperties": false,
       "properties": {
-        "rater_hash": { "type": "string", "pattern": "^hmac:[0-9a-f]{16,64}$" },
-        "kind": { "enum": ["human", "agent"] },
-        "verification_tier": { "type": "integer", "minimum": 0, "maximum": 3 },
-        "cohort": { "type": "array", "items": { "type": "string" } },
-        "reading_speed_wpm": { "type": "integer", "minimum": 50, "maximum": 1500 }
+        "rater_hash": {
+          "type": "string",
+          "pattern": "^hmac:[0-9a-f]{16,64}$"
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "agent"
+          ]
+        },
+        "verification_tier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "cohort": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reading_speed_wpm": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 1500
+        }
       }
     },
     "consent": {
       "type": "object",
-      "required": ["scope", "version"],
+      "required": [
+        "scope",
+        "version"
+      ],
       "additionalProperties": false,
       "properties": {
         "scope": {
           "type": "array",
-          "items": { "enum": ["aggregate", "research_release", "commercial_license"] },
+          "items": {
+            "enum": [
+              "aggregate",
+              "research_release",
+              "commercial_license"
+            ]
+          },
           "uniqueItems": true
         },
-        "version": { "type": "string" }
+        "version": {
+          "type": "string"
+        }
       }
     },
-    "blind": { "type": "boolean" },
-    "reveal_t_ms": { "type": ["integer", "null"], "minimum": 0 },
+    "blind": {
+      "type": "boolean"
+    },
+    "reveal_t_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
     "quality": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "attention_passed": { "type": "boolean" },
-        "calibration_passed": { "type": "boolean" }
+        "attention_passed": {
+          "type": "boolean"
+        },
+        "calibration_passed": {
+          "type": "boolean"
+        }
       }
     },
-    "created_at": { "type": "string", "format": "date-time" }
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
   }
 }

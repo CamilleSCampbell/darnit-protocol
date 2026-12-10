@@ -28,6 +28,15 @@ class TestSchemas(unittest.TestCase):
     def test_example_reaction_is_valid(self):
         self.assertEqual(validate_reaction(APPLY["cases"][0]["reaction"]), [])
 
+    def test_energy_fields_optional_and_checked(self):
+        r = copy.deepcopy(APPLY["cases"][0]["reaction"])
+        r["outputs"][0].update({"tokens_out": 42, "energy_wh": 0.24, "energy_basis": "disclosed"})
+        self.assertEqual(validate_reaction(r), [])
+        r["outputs"][0]["energy_basis"] = "guessed"
+        self.assertNotEqual(validate_reaction(r), [])
+        s = dict(APPLY["study"], compute={"max_outputs": 40, "reuse_outputs": True})
+        self.assertEqual(validate_study(s), [])
+
 
 class TestApply(unittest.TestCase):
     def test_cases_in_order(self):

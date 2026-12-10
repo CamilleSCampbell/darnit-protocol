@@ -3,46 +3,165 @@
   "$id": "https://darnit.ai/schemas/study.v0.1.schema.json",
   "title": "darnit study v0.1",
   "type": "object",
-  "required": ["schema", "study_id", "question", "task_type", "prompt_battery", "models", "blind", "min_verification_tier", "signals_collected", "consent_use", "public_score", "retries_allowed", "status", "commitment", "attention"],
+  "required": [
+    "schema",
+    "study_id",
+    "question",
+    "task_type",
+    "prompt_battery",
+    "models",
+    "blind",
+    "min_verification_tier",
+    "signals_collected",
+    "consent_use",
+    "public_score",
+    "retries_allowed",
+    "status",
+    "commitment",
+    "attention"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "darnit.study/0.1" },
-    "study_id": { "type": "string", "minLength": 1 },
-    "question": { "type": "string" },
-    "task_type": { "enum": ["pairwise", "rank", "binary", "free_text_match", "dialogue", "social_deduction"] },
-    "prompt_battery": { "type": "string" },
-    "models": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-    "blind": { "type": "boolean" },
-    "min_verification_tier": { "type": "integer", "minimum": 0, "maximum": 3 },
-    "signals_collected": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-    "consent_use": { "enum": ["aggregate", "research_release", "commercial_license"] },
-    "public_score": { "type": "string" },
-    "retries_allowed": { "type": "boolean" },
-    "status": { "enum": ["draft", "live", "closed"] },
-    "commitment": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "schema": {
+      "const": "darnit.study/0.1"
+    },
+    "study_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string"
+    },
+    "task_type": {
+      "enum": [
+        "pairwise",
+        "rank",
+        "binary",
+        "free_text_match",
+        "dialogue",
+        "social_deduction"
+      ]
+    },
+    "prompt_battery": {
+      "type": "string"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "blind": {
+      "type": "boolean"
+    },
+    "min_verification_tier": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "signals_collected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "consent_use": {
+      "enum": [
+        "aggregate",
+        "research_release",
+        "commercial_license"
+      ]
+    },
+    "public_score": {
+      "type": "string"
+    },
+    "retries_allowed": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "live",
+        "closed"
+      ]
+    },
+    "commitment": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
     "attention": {
       "type": "object",
-      "required": ["cap", "price_usd", "seconds_per_task", "paid_panel"],
+      "required": [
+        "cap",
+        "price_usd",
+        "seconds_per_task",
+        "paid_panel"
+      ],
       "additionalProperties": false,
       "properties": {
-        "cap": { "type": "integer", "minimum": 1 },
-        "price_usd": { "type": "number", "minimum": 0 },
-        "seconds_per_task": { "type": "integer", "minimum": 1 },
-        "paid_panel": { "type": "boolean" }
+        "cap": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "price_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seconds_per_task": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "paid_panel": {
+          "type": "boolean"
+        }
       }
     },
     "attributes": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "topic": { "type": "string" },
-        "persona": { "type": "string" },
-        "pressure": { "type": "string" },
-        "difficulty": { "type": "string" },
-        "lang": { "type": "string" }
+        "topic": {
+          "type": "string"
+        },
+        "persona": {
+          "type": "string"
+        },
+        "pressure": {
+          "type": "string"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "lang": {
+          "type": "string"
+        }
       }
     },
-    "holdout": { "type": "boolean" },
-    "max_reactions_per_rater": { "type": "integer", "minimum": 1 }
+    "holdout": {
+      "type": "boolean"
+    },
+    "max_reactions_per_rater": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "compute": {
+      "type": "object",
+      "required": [
+        "max_outputs",
+        "reuse_outputs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_outputs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reuse_outputs": {
+          "type": "boolean"
+        }
+      }
+    }
   }
 }

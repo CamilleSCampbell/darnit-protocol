@@ -35,7 +35,7 @@ Schema: `schemas/reaction.v0.1.schema.json`. Required fields:
 | `task.prompt_id` | string | Identifies the prompt within the study's battery. |
 | `task.prompt_hash` | string | `sha256:` + hex digest of the prompt text. |
 | `task.stimulus_words` | integer, optional | Words the rater had to read before reacting. Used by the timing check. |
-| `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`. Outputs are referenced by hash, not stored as text. |
+| `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`; optionally `tokens_out`, `energy_wh` and `energy_basis` (`disclosed`, `estimated`, `measured`). Outputs are referenced by hash, not stored as text. |
 | `signals[]` | array | One entry per signal (`choice`, `laugh_tap`, `confidence`, `share`, `rank`, `highlight`, ...). Each has `type` and `t_ms` (milliseconds from stimulus shown). Signals MUST NOT be merged at write time. |
 | `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. |
 | `rater.kind` | enum | `human` or `agent`. Reactions from `agent` MUST be rejected. |
@@ -54,7 +54,7 @@ Optional: `rater.cohort[]`, `rater.reading_speed_wpm`, `quality.attention_passed
 
 Schema: `schemas/study.v0.1.schema.json`. Required fields: `schema` (`"darnit.study/0.1"`), `study_id`, `question`, `task_type`, `prompt_battery`, `models[]`, `blind`, `min_verification_tier`, `signals_collected[]`, `consent_use` (the consent scope every reaction must include), `public_score`, `retries_allowed`, `status` (`draft`, `live`, `closed`), `commitment` (§7), `attention` (§5).
 
-Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
+Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
 
 A study MUST be committed (§7) before its status becomes `live`.
 
@@ -123,6 +123,12 @@ Every study declares:
 The author deposits `cap * price_usd` before the study goes live. Unused budget is refunded when the study closes. A study that hits `cap` before reaching its preregistered sample MUST close and report itself as underpowered.
 
 ---
+
+### 5.1 Compute budget and energy
+
+A study SHOULD declare `"compute": {"max_outputs": N, "reuse_outputs": true}`: the most AI outputs it will generate, and whether each output is generated once and shown to many raters (the default). Outputs SHOULD carry `energy_wh` where the model's provider discloses it or it can be estimated, with `energy_basis` saying which. Leaderboards MAY then report human-judged quality per watt-hour. Energy fields never affect `APPLY`.
+
+Each signed head (§8.4) SHOULD also be published to at least one anchor that uses no blockchain, so the ledger's integrity does not depend on Bitcoin alone.
 
 ## 6. Verification tiers
 
