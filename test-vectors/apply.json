@@ -1,0 +1,864 @@
+{
+  "spec": "darnit.protocol/0.1",
+  "study": {
+    "schema": "darnit.study/0.1",
+    "study_id": "funny-or-not/battery-v3",
+    "question": "Which reply is funnier?",
+    "task_type": "pairwise",
+    "prompt_battery": "funny-or-not/battery-v3",
+    "models": [
+      "provider-a/model-x",
+      "provider-b/model-y"
+    ],
+    "blind": true,
+    "min_verification_tier": 1,
+    "signals_collected": [
+      "choice",
+      "laugh_tap",
+      "confidence"
+    ],
+    "consent_use": "aggregate",
+    "public_score": "humor_bt",
+    "retries_allowed": false,
+    "status": "live",
+    "commitment": "sha256:b02a79dfc334e32c872c07e148e1f582a9c5583f837175f1979fcd6f8ee494b5",
+    "attention": {
+      "cap": 5,
+      "price_usd": 0,
+      "seconds_per_task": 12,
+      "paid_panel": false
+    }
+  },
+  "cases": [
+    {
+      "name": "accept_basic",
+      "note": "Tier 2 human, consent ok, blind, plausible timing.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0001",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:4417441744174417441744174417441744174417441744174417441744174417",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:01:00Z"
+      },
+      "expect": {
+        "outcome": "ACCEPT",
+        "reason": "OK"
+      }
+    },
+    {
+      "name": "quarantine_tier0",
+      "note": "Tier 0 is kept for research, never scored.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0002",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:9032903290329032903290329032903290329032903290329032903290329032",
+          "kind": "human",
+          "verification_tier": 0,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:02:00Z"
+      },
+      "expect": {
+        "outcome": "QUARANTINE",
+        "reason": "TIER_BELOW_MINIMUM"
+      }
+    },
+    {
+      "name": "reject_duplicate",
+      "note": "Same rater, same study, same prompt as accept_basic.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0003",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 5000
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 7000
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:4417441744174417441744174417441744174417441744174417441744174417",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 7500,
+        "created_at": "2026-12-09T21:03:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "DUPLICATE"
+      }
+    },
+    {
+      "name": "flag_too_fast",
+      "note": "60 words need at least 7563 ms at 2x 238 wpm.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0004",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa",
+          "stimulus_words": 60
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 0
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 400
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:2210221022102210221022102210221022102210221022102210221022102210",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 900,
+        "created_at": "2026-12-09T21:04:00Z"
+      },
+      "expect": {
+        "outcome": "FLAG",
+        "reason": "TOO_FAST"
+      }
+    },
+    {
+      "name": "reject_agent",
+      "note": "An agent can submit but never react.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0005",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01",
+          "kind": "agent",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:05:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "AGENT_CANNOT_REACT"
+      }
+    },
+    {
+      "name": "reject_consent",
+      "note": "Study needs 'aggregate' consent.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0006",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "research_release"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:06:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "CONSENT_SCOPE"
+      }
+    },
+    {
+      "name": "reject_blinding",
+      "note": "Model names revealed before the choice.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0007",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03cc03",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 100,
+        "created_at": "2026-12-09T21:07:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "BLINDING_BROKEN"
+      }
+    },
+    {
+      "name": "reject_malformed",
+      "note": "Unknown schema version.",
+      "reaction": {
+        "schema": "darnit.reaction/9.9",
+        "reaction_id": "rx_0008",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04dd04",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:08:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "MALFORMED"
+      }
+    },
+    {
+      "name": "reject_wrong_study",
+      "note": "Study is not registered.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0009",
+        "study_id": "no-such-study",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05ee05",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:09:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "STUDY_NOT_LIVE"
+      }
+    },
+    {
+      "name": "reject_task_mismatch",
+      "note": "Study is pairwise.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0010",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "binary",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06ff06",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:10:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "TASK_MISMATCH"
+      }
+    },
+    {
+      "name": "flag_attention",
+      "note": "Failed an attention item.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0011",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b1a2b",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:11:00Z",
+        "quality": {
+          "attention_passed": false
+        }
+      },
+      "expect": {
+        "outcome": "FLAG",
+        "reason": "QUALITY_CHECK_FAILED"
+      }
+    },
+    {
+      "name": "accept_second",
+      "note": "Different rater, same prompt.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0012",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d3c4d",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:12:00Z"
+      },
+      "expect": {
+        "outcome": "ACCEPT",
+        "reason": "OK"
+      }
+    },
+    {
+      "name": "accept_third",
+      "note": "Uses the 5th and last unit of the attention cap.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0013",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f5e6f",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:13:00Z"
+      },
+      "expect": {
+        "outcome": "ACCEPT",
+        "reason": "OK"
+      }
+    },
+    {
+      "name": "reject_budget",
+      "note": "Cap is 5; ACCEPT and FLAG draw units, QUARANTINE does not.",
+      "reaction": {
+        "schema": "darnit.reaction/0.1",
+        "reaction_id": "rx_0014",
+        "study_id": "funny-or-not/battery-v3",
+        "task": {
+          "type": "pairwise",
+          "prompt_id": "p_0412",
+          "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+        },
+        "outputs": [
+          {
+            "slot": "A",
+            "model": "provider-a/model-x",
+            "version": "2026-11-20",
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+          },
+          {
+            "slot": "B",
+            "model": "provider-b/model-y",
+            "version": "2026-10-02",
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+          }
+        ],
+        "signals": [
+          {
+            "type": "laugh_tap",
+            "slot": "A",
+            "t_ms": 4100
+          },
+          {
+            "type": "choice",
+            "value": "A",
+            "t_ms": 6100
+          }
+        ],
+        "rater": {
+          "rater_hash": "hmac:7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b7a8b",
+          "kind": "human",
+          "verification_tier": 2,
+          "reading_speed_wpm": 238
+        },
+        "consent": {
+          "scope": [
+            "aggregate"
+          ],
+          "version": "c-2026-12"
+        },
+        "blind": true,
+        "reveal_t_ms": 6600,
+        "created_at": "2026-12-09T21:14:00Z"
+      },
+      "expect": {
+        "outcome": "REJECT",
+        "reason": "BUDGET_EXHAUSTED"
+      }
+    }
+  ]
+}

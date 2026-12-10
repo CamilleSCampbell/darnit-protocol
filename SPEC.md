@@ -1,0 +1,212 @@
+# darnit Protocol Specification v0.1 (draft)
+
+*The darnit "yellow paper": the rules only. For the reasons behind them, read the whitepaper, "darnit: A Protocol for Verified Human Judgment of AI Character."*
+
+Status: **Draft.** Version `0.1.0`. Changes go through DIPs (see `dips/DIP-0001-process.md`).
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+---
+
+## 1. Terms
+
+| Term | Meaning |
+| --- | --- |
+| **Reaction** | One verified human's response to one AI output (or one pair of outputs) inside one study. The protocol's atomic unit. |
+| **Study** | A declared set of rules for collecting reactions: task type, prompts, signals, minimum verification tier, consent use, attention budget. Plays the role of a contract in Ethereum. |
+| **Rater** | A human who creates reactions. Identified only by a pseudonym, `rater_hash`. |
+| **Submitter** | A person, builder or AI agent that posts outputs to be judged. A submitter MUST NOT create reactions. |
+| **Ledger state `L`** | The accepted reactions, registered studies, rater pseudonyms and the head hash of the batch chain. |
+| **Batch** | The reactions accepted in one period (default: one UTC day), hashed into one Merkle tree. |
+| **Outcome** | The result of `APPLY`: `ACCEPT`, `FLAG`, `QUARANTINE` or `REJECT`. |
+
+---
+
+## 2. Reaction object
+
+Schema: `schemas/reaction.v0.1.schema.json`. Required fields:
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `schema` | string | MUST equal `"darnit.reaction/0.1"`. |
+| `reaction_id` | string | Unique. RECOMMENDED: ULID prefixed `rx_`. |
+| `study_id` | string | MUST name a registered study. |
+| `task.type` | enum | `pairwise`, `rank`, `binary`, `free_text_match`, `dialogue`, `social_deduction`. MUST equal the study's `task_type`. |
+| `task.prompt_id` | string | Identifies the prompt within the study's battery. |
+| `task.prompt_hash` | string | `sha256:` + hex digest of the prompt text. |
+| `task.stimulus_words` | integer, optional | Words the rater had to read before reacting. Used by the timing check. |
+| `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`. Outputs are referenced by hash, not stored as text. |
+| `signals[]` | array | One entry per signal (`choice`, `laugh_tap`, `confidence`, `share`, `rank`, `highlight`, ...). Each has `type` and `t_ms` (milliseconds from stimulus shown). Signals MUST NOT be merged at write time. |
+| `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. |
+| `rater.kind` | enum | `human` or `agent`. Reactions from `agent` MUST be rejected. |
+| `rater.verification_tier` | integer 0 to 3 | See §6. |
+| `consent.scope[]` | array of enum | Any of `aggregate`, `research_release`, `commercial_license`. |
+| `consent.version` | string | Version of the consent text shown. |
+| `blind` | boolean | Whether model identities were hidden when signals were recorded. |
+| `reveal_t_ms` | integer or null | When model names were revealed to the rater, if ever. |
+| `created_at` | string | RFC 3339 UTC timestamp. |
+
+Optional: `rater.cohort[]`, `rater.reading_speed_wpm`, `quality.attention_passed`, `quality.calibration_passed`.
+
+---
+
+## 3. Study object
+
+Schema: `schemas/study.v0.1.schema.json`. Required fields: `schema` (`"darnit.study/0.1"`), `study_id`, `question`, `task_type`, `prompt_battery`, `models[]`, `blind`, `min_verification_tier`, `signals_collected[]`, `consent_use` (the consent scope every reaction must include), `public_score`, `retries_allowed`, `status` (`draft`, `live`, `closed`), `commitment` (§7), `attention` (§5).
+
+Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean).
+
+A study MUST be committed (§7) before its status becomes `live`.
+
+---
+
+## 4. State transition function
+
+```
+APPLY(L, r) -> (outcome, reason, L')
+```
+
+Checks run in this order. The first failing check decides the outcome.
+
+| # | Check | On failure |
+| --- | --- | --- |
+| 1 | `r` is well formed against its schema version | `REJECT` `MALFORMED` |
+| 2 | `r.study_id` names a study with `status == "live"` | `REJECT` `STUDY_NOT_LIVE` |
+| 3 | `r.task.type == study.task_type` | `REJECT` `TASK_MISMATCH` |
+| 4 | `r.rater.kind == "human"` | `REJECT` `AGENT_CANNOT_REACT` |
+| 5 | `study.consent_use` is in `r.consent.scope` | `REJECT` `CONSENT_SCOPE` |
+| 6 | If `study.blind`: `r.blind` is true, and `reveal_t_ms` is null or greater than every signal's `t_ms` | `REJECT` `BLINDING_BROKEN` |
+| 7 | No accepted, flagged or quarantined reaction exists with the same (`rater_hash`, `study_id`, `prompt_id`) unless `retries_allowed` | `REJECT` `DUPLICATE` |
+| 8 | The study's attention budget is not exhausted (§5) | `REJECT` `BUDGET_EXHAUSTED` |
+| 9 | `r.rater.verification_tier >= study.min_verification_tier` | `QUARANTINE` `TIER_BELOW_MINIMUM` |
+| 10 | Timing: the first decision signal's `t_ms >= t_min` (below) | `FLAG` `TOO_FAST` |
+| 11 | Quality: `attention_passed` and `calibration_passed` are not `false` | `FLAG` `QUALITY_CHECK_FAILED` |
+| — | All checks pass | `ACCEPT` |
+
+Meaning of outcomes:
+
+- **ACCEPT**: written to the ledger and counted in public scores.
+- **FLAG**: written to the ledger with a flag; excluded from public scores; available for research.
+- **QUARANTINE**: kept in a separate research pool; never written to the public batch; never scored.
+- **REJECT**: not stored.
+
+ACCEPT and FLAG each draw one unit of the study's attention budget. QUARANTINE and REJECT draw none.
+
+**Timing bound.** Let `w = task.stimulus_words` and `v = rater.reading_speed_wpm` (default 238). Then
+
+```
+t_min = 60000 * w / (2 * v)   milliseconds
+```
+
+that is, the time to read the stimulus at twice the rater's reading speed. If `stimulus_words` is absent, `t_min = 0`. The decision signal is the first signal of type `choice`, `rank` or `binary`.
+
+**No edits.** `APPLY` never edits or deletes an accepted reaction. The single exception is consent withdrawal, which is itself logged as a `withdrawal` event that removes the rater's reactions from future scores and releases.
+
+`APPLY` MUST NOT read who funded the study or the current score of any model.
+
+---
+
+## 5. Attention budget
+
+Every study declares:
+
+```json
+"attention": { "cap": 2000, "price_usd": 0.25, "seconds_per_task": 12, "paid_panel": true }
+```
+
+- `cap`: the most reactions (ACCEPT plus FLAG) the study may draw.
+- `price_usd`: price per reaction. For open studies and classroom studies it MAY be 0.
+- `seconds_per_task`: declared and checked against reading time.
+- `paid_panel`: if true, reactions come from paid panelists. **Players in free games are never paid per reaction.** Panelists MUST be paid at least the recommended rate of the panel provider and never below the local living wage.
+
+The author deposits `cap * price_usd` before the study goes live. Unused budget is refunded when the study closes. A study that hits `cap` before reaching its preregistered sample MUST close and report itself as underpowered.
+
+---
+
+## 6. Verification tiers
+
+| Tier | Established by | Counts toward |
+| --- | --- | --- |
+| 0 | Anonymous visitor, bot checks only | Nothing public; quarantine and research only |
+| 1 | Account with phone or SMS verification plus behavioural checks | Public leaderboards |
+| 2 | Paid research panel with attention and calibration checks | Published studies and method validation |
+| 3 | Known cohort: a classroom, campus node or recruited expert group | Cohort-specific boards and splits |
+
+Tiers are labels, not a ladder of trust in every respect: tier 1 results SHOULD be checked against tier 2 panels, not assumed to agree.
+
+---
+
+## 7. Preregistration (commit-reveal)
+
+Before a study goes live, its author publishes
+
+```
+c_s = SHA256( canonical(spec_s) || nonce_s )
+```
+
+where `spec_s` is the full study definition (battery, signals, exclusion rules, scoring code version) and `nonce_s` is 32 random bytes. The spec and nonce are revealed when results are published. Holdout prompts stay committed but unrevealed until retired.
+
+---
+
+## 8. Ledger
+
+### 8.1 Canonical encoding
+
+Objects are hashed in canonical JSON: UTF-8, keys sorted, no insignificant whitespace, no trailing zeros added to numbers (as produced by `json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`). A future DIP SHOULD move to RFC 8785 (JCS).
+
+### 8.2 Merkle tree (per batch)
+
+Following RFC 6962 (Certificate Transparency):
+
+```
+leaf(r)      = SHA256( 0x00 || canonical(r) )
+node(a, b)   = SHA256( 0x01 || a || b )
+MTH([])      = SHA256( "" )
+MTH([d])     = leaf(d)
+MTH(D[0:n])  = node( MTH(D[0:k]), MTH(D[k:n]) ),  k = largest power of 2 < n
+```
+
+Leaves are ordered by `(created_at, reaction_id)`. Only ACCEPT and FLAG reactions enter a batch.
+
+### 8.3 Chain head
+
+```
+h_k = SHA256( h_{k-1} || M_k || uint64_be(k) || utf8(t_k) )
+h_0 = 32 zero bytes
+```
+
+where `M_k` is batch `k`'s Merkle root and `t_k` its RFC 3339 close time.
+
+### 8.4 Signed tree heads
+
+```
+sig_k = Ed25519.Sign( sk_darnit, h_k || uint64_be(k) || utf8(t_k) || uint64_be(n_k) )
+```
+
+where `n_k` is the number of reactions in batch `k`. Keys rotate on a published schedule and every rotation is logged. Two conflicting signed heads for the same `k` are proof of misbehaviour.
+
+### 8.5 Timestamps and publication
+
+Each signed head MUST be timestamped through OpenTimestamps (anchored in Bitcoin) and published to at least two independent places, for example this repository and a public timestamp calendar. Bitcoin is used as a clock, never as money.
+
+### 8.6 Proofs
+
+- **Inclusion proof:** an RFC 6962 audit path of about `log2(n)` hashes shows that one reaction is in batch `k`.
+- **Consistency proof:** shows that the chain at head `k` extends the chain at head `j < k` unchanged.
+
+---
+
+## 9. Privacy
+
+- Reaction-level data is released only within its consent scope.
+- No published statistic or released split may cover fewer than **100 distinct raters**.
+- Reaction data from a battery is released no sooner than **60 days** after collection, and never while that battery is used for public scores.
+- Audio is never released; only derived counts and outcomes.
+
+---
+
+## 10. Versioning
+
+- `schema` strings carry a major.minor version. A minor version MAY add optional fields. A major version MAY change required fields.
+- Every public score records the batch range it was computed from and the version of the scoring code.
+- This document changes only through accepted DIPs.

@@ -1,0 +1,29 @@
+{
+  "schema": "darnit.study/0.1",
+  "study_id": "funny-or-not/battery-v3",
+  "question": "Which reply is funnier?",
+  "task_type": "pairwise",
+  "prompt_battery": "funny-or-not/battery-v3",
+  "models": [
+    "provider-a/model-x",
+    "provider-b/model-y"
+  ],
+  "blind": true,
+  "min_verification_tier": 1,
+  "signals_collected": [
+    "choice",
+    "laugh_tap",
+    "confidence"
+  ],
+  "consent_use": "aggregate",
+  "public_score": "humor_bt",
+  "retries_allowed": false,
+  "status": "live",
+  "commitment": "sha256:b02a79dfc334e32c872c07e148e1f582a9c5583f837175f1979fcd6f8ee494b5",
+  "attention": {
+    "cap": 5,
+    "price_usd": 0,
+    "seconds_per_task": 12,
+    "paid_panel": false
+  }
+}

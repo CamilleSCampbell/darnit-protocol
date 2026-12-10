@@ -1,0 +1,43 @@
+{
+  "spec": "darnit.protocol/0.1",
+  "batch_k": 1,
+  "t_k": "2026-12-10T00:00:00Z",
+  "prev_head_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "reaction_ids_in_batch_order": [
+    "rx_0001",
+    "rx_0004",
+    "rx_0011",
+    "rx_0012",
+    "rx_0013"
+  ],
+  "merkle_root_hex": "980bbc00af37c9b16e309900f0f32ecaffc7603e55ee275f8c558ab8e814e400",
+  "head_hex": "bc50fb10395157d68b5e64067e7d33dfd63606dc4b7816e08623eac8b9b2c722",
+  "empty_batch_root_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "commitment": {
+    "spec": {
+      "battery": "funny-or-not/battery-v3",
+      "signals": [
+        "choice",
+        "laugh_tap",
+        "confidence"
+      ],
+      "exclusions": [
+        "too_fast",
+        "attention_failed"
+      ],
+      "scoring_code": "bt-cluster-bootstrap@0.1.0"
+    },
+    "nonce_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "commitment": "sha256:b02a79dfc334e32c872c07e148e1f582a9c5583f837175f1979fcd6f8ee494b5"
+  },
+  "canonical_example": {
+    "input": {
+      "b": 1,
+      "a": [
+        2,
+        "é"
+      ]
+    },
+    "canonical_utf8": "{\"a\":[2,\"é\"],\"b\":1}"
+  }
+}

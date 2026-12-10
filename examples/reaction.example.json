@@ -1,0 +1,51 @@
+{
+  "schema": "darnit.reaction/0.1",
+  "reaction_id": "rx_0001",
+  "study_id": "funny-or-not/battery-v3",
+  "task": {
+    "type": "pairwise",
+    "prompt_id": "p_0412",
+    "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+  },
+  "outputs": [
+    {
+      "slot": "A",
+      "model": "provider-a/model-x",
+      "version": "2026-11-20",
+      "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+    },
+    {
+      "slot": "B",
+      "model": "provider-b/model-y",
+      "version": "2026-10-02",
+      "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b"
+    }
+  ],
+  "signals": [
+    {
+      "type": "laugh_tap",
+      "slot": "A",
+      "t_ms": 4100
+    },
+    {
+      "type": "choice",
+      "value": "A",
+      "t_ms": 6100
+    }
+  ],
+  "rater": {
+    "rater_hash": "hmac:4417441744174417441744174417441744174417441744174417441744174417",
+    "kind": "human",
+    "verification_tier": 2,
+    "reading_speed_wpm": 238
+  },
+  "consent": {
+    "scope": [
+      "aggregate"
+    ],
+    "version": "c-2026-12"
+  },
+  "blind": true,
+  "reveal_t_ms": 6600,
+  "created_at": "2026-12-09T21:01:00Z"
+}
