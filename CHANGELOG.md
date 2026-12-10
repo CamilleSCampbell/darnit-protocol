@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 (2026-12-10, draft)
+
+- Prepared for public release: licenses set (CC BY 4.0 for the specification, Apache 2.0 for the code), README status updated, links to darnit Lab and darnit.ai added.
+
 ## 0.1.4 (2026-12-10, draft)
 
 - DIP-0005 (draft): interoperability. Optional `outputs[].c2pa_manifest_hash`; bridging score and attestation export in `reference/python/darnit_protocol/interop.py`; SPEC §10a on evaluation-framework tasks and the MCP connector.
