@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6 (2026-12-11, draft)
+
+- DIP-0007 (draft): operators. Anyone can run and sign a darnit log. New `darnit.operator/0.1` record and `darnit.head/0.1` signed head schemas; operator id from the genesis key; key rotation by endorsement; the §8.4 signing message now names the operator; equivocation and chain checks; optional study field `operator_id`; SPEC §8.7. Reference code in `operators.py`, vectors in `test-vectors/operators.json`.
+- DIP-0006 (draft): OpenTelemetry mapping. Export recorded reactions as `gen_ai.evaluation.result` events and import in-app thumbs up/down as draft `binary` reactions that still go through `APPLY`; SPEC §10b. Reference code in `otel.py`, vectors in `test-vectors/otel.json`.
+- CI installs `cryptography` so signature vectors are generated and checked.
+
 ## 0.1.5 (2026-12-10, draft)
 
 - Prepared for public release: licenses set (CC BY 4.0 for the specification, Apache 2.0 for the code), README status updated, links to darnit Lab and darnit.ai added.

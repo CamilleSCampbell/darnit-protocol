@@ -2,7 +2,7 @@
 
 *The darnit "yellow paper": the rules only. For the reasons behind them, read the whitepaper, "darnit: A Protocol for Verified Human Judgment of AI Character."*
 
-Status: **Draft.** Version `0.1.0`. Changes go through DIPs (see `dips/DIP-0001-process.md`).
+Status: **Draft.** Version `0.1.6`. Changes go through DIPs (see `dips/DIP-0001-process.md`).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -18,6 +18,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 | **Submitter** | A person, builder or AI agent that posts outputs to be judged. A submitter MUST NOT create reactions. |
 | **Ledger state `L`** | The accepted reactions, registered studies, rater pseudonyms and the head hash of the batch chain. |
 | **Batch** | The reactions accepted in one period (default: one UTC day), hashed into one Merkle tree. |
+| **Operator** | Anyone who runs a darnit log and signs its heads (§8.7). darnit is one operator. |
 | **Outcome** | The result of `APPLY`: `ACCEPT`, `FLAG`, `QUARANTINE` or `REJECT`. |
 
 ---
@@ -55,7 +56,7 @@ Optional: `rater.cohort[]`, `rater.reading_speed_wpm`, `quality.attention_passed
 
 Schema: `schemas/study.v0.1.schema.json`. Required fields: `schema` (`"darnit.study/0.1"`), `study_id`, `question`, `task_type`, `prompt_battery`, `models[]`, `blind`, `min_verification_tier`, `signals_collected[]`, `consent_use` (the consent scope every reaction must include), `public_score`, `retries_allowed`, `status` (`draft`, `live`, `closed`), `commitment` (§7), `attention` (§5).
 
-Optional: `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `pool` (`testing` or `teaching`; DIP-0004), `deception` (boolean; DIP-0003), `standard` (e.g. `manipulation-index/0.1`), `topic_stakes` (`low`; required by the manipulation-index standard), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
+Optional: `operator_id` (the operator whose log records the study; §8.7), `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `pool` (`testing` or `teaching`; DIP-0004), `deception` (boolean; DIP-0003), `standard` (e.g. `manipulation-index/0.1`), `topic_stakes` (`low`; required by the manipulation-index standard), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
 
 A study MUST be committed (§7) before its status becomes `live`.
 
@@ -186,13 +187,15 @@ h_0 = 32 zero bytes
 
 where `M_k` is batch `k`'s Merkle root and `t_k` its RFC 3339 close time.
 
-### 8.4 Signed tree heads
+### 8.4 Signed tree heads (DIP-0007)
+
+Each operator (§8.7) publishes one signed head per batch, a `darnit.head/0.1` object (`schemas/head.v0.1.schema.json`) with `operator_id`, `k`, `t_k`, `n_k`, `prev_head_hex`, `root_hex`, `head_hex`, `key_id` and `sig_hex`. `head_hex` MUST equal `h_k` from §8.3. The signature is
 
 ```
-sig_k = Ed25519.Sign( sk_darnit, h_k || uint64_be(k) || utf8(t_k) || uint64_be(n_k) )
+sig_k = Ed25519.Sign( sk, "darnit/head/0.1" || 0x00 || operator_id(32 bytes) || h_k || uint64_be(k) || utf8(t_k) || uint64_be(n_k) )
 ```
 
-where `n_k` is the number of reactions in batch `k`. Keys rotate on a published schedule and every rotation is logged. Two conflicting signed heads for the same `k` are proof of misbehaviour.
+where `n_k` is the number of reactions in batch `k`, `operator_id(32 bytes)` is the operator id without its `op:` prefix, decoded from hex, and `sk` is the operator key active at `t_k`. A reader checks a head in the order given in DIP-0007 §4. Two validly signed heads from one operator for the same `k` with different `head_hex` are proof of misbehaviour (equivocation).
 
 ### 8.5 Timestamps and publication
 
@@ -202,6 +205,17 @@ Each signed head MUST be timestamped through OpenTimestamps (anchored in Bitcoin
 
 - **Inclusion proof:** an RFC 6962 audit path of about `log2(n)` hashes shows that one reaction is in batch `k`.
 - **Consistency proof:** shows that the chain at head `k` extends the chain at head `j < k` unchanged.
+
+### 8.7 Operators (DIP-0007)
+
+An **operator** is anyone who runs a darnit log. darnit is one operator and has no special status.
+
+- `operator_id = "op:" + hex(SHA256(genesis_public_key))`, where the genesis key is the operator's first Ed25519 public key (32 raw bytes). It never changes.
+- Each operator publishes a `darnit.operator/0.1` record (`schemas/operator.v0.1.schema.json`): name, URL, keys with validity windows, and `verification` (the tiers it assigns and the methods it uses). Every key after the first MUST be endorsed by the key before it, over `"darnit/key/0.1" || 0x00 || operator_id(32) || utf8(key_id) || 0x00 || public_key(32) || utf8(valid_from)`.
+- A study MAY name its operator in `operator_id`. Its reactions are recorded only in that operator's log.
+- Every operator runs the same `APPLY`, and is bound by §9.
+- Pseudonyms are per operator. A score that combines operators MUST list the operators it counts and report each one's result separately. The 200-rater floor in §10 applies within each operator.
+- Verification tiers are claims made by the recording operator, read in light of its declared methods.
 
 ---
 
@@ -232,6 +246,12 @@ Simulation (`research/SIMULATIONS.md`) gives these working floors, to be revised
 - **Attestation export.** A recorded reaction MAY be exported as a minimal attestation (`reference/python/darnit_protocol/interop.py`): study, prompt hash, output hashes, decision, rater tier and the reaction's Merkle leaf hash. It never includes `rater_hash`, cohort or timing.
 - **Evaluation frameworks.** A study MAY be packaged as a task for an open evaluation framework such as Inspect; the task generates outputs, submits them, and reads back scores. Human reactions always come from darnit; the framework never creates them.
 - **Agents.** AI agents connect through a Model Context Protocol server that can submit outputs and read public scores, and has no method that creates reactions.
+
+## 10b. OpenTelemetry (DIP-0006)
+
+- **Export.** An `ACCEPT` or `FLAG` reaction MAY be exported as one OpenTelemetry `gen_ai.evaluation.result` event per output, with `gen_ai.evaluation.name = "darnit/" + study_id`, `gen_ai.response.id = output_hash`, `gen_ai.request.model`, a score (pairwise 1/0, rank `1 - pos/(n-1)`, binary 1/0) and `darnit.*` attributes including `darnit.scored` (true only for `ACCEPT`), `darnit.leaf_hash` and, when known, `darnit.operator_id`. Reference: `reference/python/darnit_protocol/otel.py`.
+- An export MUST NOT include `rater_hash`, cohort labels, reading speed, signal timing or free text.
+- **Import.** In-app feedback (a `gen_ai.evaluation.result` with score 1 or 0, whose `gen_ai.response.id` is the output's `sha256:` content hash) MAY be turned into a draft `binary` reaction. The draft MUST go through `APPLY` unchanged; importing never sets `rater.kind` or raises `verification_tier`.
 
 ## 11. Versioning
 

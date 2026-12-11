@@ -180,6 +180,11 @@
       "enum": [
         "low"
       ]
+    },
+    "operator_id": {
+      "type": "string",
+      "pattern": "^op:[0-9a-f]{64}$",
+      "description": "Operator whose log records this study's reactions (DIP-0007). Optional; omitted means the study's home operator is given out of band."
     }
   }
 }

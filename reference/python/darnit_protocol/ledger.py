@@ -91,7 +91,10 @@ def chain_head(prev_head, root, k, t_k):
 
 
 def signing_message(head, k, t_k, n_k):
-    """Bytes darnit signs with Ed25519 each day: h_k || uint64_be(k) || utf8(t_k) || uint64_be(n_k)."""
+    """Superseded by operators.head_message (DIP-0007), which binds the operator id.
+
+    Kept for the v0.1.0-0.1.5 message: h_k || uint64_be(k) || utf8(t_k) || uint64_be(n_k).
+    """
     return head + struct.pack(">Q", k) + t_k.encode("utf-8") + struct.pack(">Q", n_k)
 
 

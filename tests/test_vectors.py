@@ -149,5 +149,139 @@ class TestInterop(unittest.TestCase):
         self.assertTrue(a["leaf_hash"].startswith("sha256:"))
 
 
+
+OTEL = json.loads((ROOT / "test-vectors" / "otel.json").read_text(encoding="utf-8"))
+OPS = json.loads((ROOT / "test-vectors" / "operators.json").read_text(encoding="utf-8"))
+
+try:
+    import cryptography  # noqa: F401
+    HAVE_CRYPTO = True
+except ImportError:
+    HAVE_CRYPTO = False
+
+
+class TestOpenTelemetry(unittest.TestCase):
+    """DIP-0006."""
+
+    def reaction(self, rid):
+        return next(c["reaction"] for c in APPLY["cases"] if c["reaction"]["reaction_id"] == rid)
+
+    def test_export_matches_vectors(self):
+        from darnit_protocol.otel import to_otel_events
+        for case in OTEL["export"]:
+            with self.subTest(case["reaction_id"]):
+                got = to_otel_events(self.reaction(case["reaction_id"]), case["outcome"], operator_id=case["operator_id"])
+                self.assertEqual(got, case["events"])
+
+    def test_export_shape(self):
+        from darnit_protocol.otel import to_otel_events
+        events = OTEL["export"][0]["events"]
+        self.assertEqual(len(events), 2)
+        for e in events:
+            self.assertEqual(e["name"], "gen_ai.evaluation.result")
+            self.assertIn("gen_ai.evaluation.name", e["attributes"])  # required by OpenTelemetry
+        self.assertEqual(sorted(e["attributes"]["gen_ai.evaluation.score.value"] for e in events), [0.0, 1.0])
+        flagged = OTEL["export"][1]["events"]
+        self.assertTrue(all(e["attributes"]["darnit.scored"] is False for e in flagged))
+        with self.assertRaises(ValueError):
+            to_otel_events(self.reaction(OTEL["export"][0]["reaction_id"]), "QUARANTINE")
+
+    def test_export_has_no_personal_fields(self):
+        text = json.dumps(OTEL["export"])
+        for banned in ("rater_hash", "hmac:", "cohort", "t_ms", "reading_speed"):
+            self.assertNotIn(banned, text)
+
+    def test_import_builds_a_valid_binary_reaction(self):
+        from darnit_protocol.otel import reaction_from_feedback
+        r = OTEL["import"]["reaction"]
+        self.assertEqual(validate_reaction(r), [])
+        self.assertEqual(r["task"]["type"], "binary")
+        self.assertIs(r["signals"][0]["value"], True)
+        bad = copy.deepcopy(OTEL["import"]["event"])
+        bad["attributes"]["gen_ai.response.id"] = "chatcmpl-123"
+        with self.assertRaises(ValueError):
+            reaction_from_feedback(bad, reaction_id="x", study_id="s", prompt_id="p", prompt_hash=r["task"]["prompt_hash"],
+                                   model="m", version="v", rater=r["rater"], consent=r["consent"],
+                                   created_at=r["created_at"], t_ms=1)
+
+    def test_imported_feedback_still_goes_through_apply(self):
+        """An unverified in-app rater cannot reach public scores (QUARANTINE)."""
+        r = copy.deepcopy(OTEL["import"]["reaction"])
+        r["rater"]["verification_tier"] = 0
+        study = dict(copy.deepcopy(APPLY["study"]), study_id=r["study_id"], task_type="binary", blind=False)
+        outcome, reason, _ = apply(LedgerState(studies={study["study_id"]: study}), r)
+        self.assertEqual((outcome, reason), ("QUARANTINE", "TIER_BELOW_MINIMUM"))
+        r["rater"]["kind"] = "agent"
+        outcome, reason, _ = apply(LedgerState(studies={study["study_id"]: study}), r)
+        self.assertEqual((outcome, reason), ("REJECT", "AGENT_CANNOT_REACT"))
+
+
+class TestOperatorSchemas(unittest.TestCase):
+    """DIP-0007 objects validate against their schemas (no crypto needed)."""
+
+    def test_records_and_heads_are_schema_valid(self):
+        from darnit_protocol import validate_head, validate_operator
+        for rec in OPS["operators"]:
+            self.assertEqual(validate_operator(rec), [], rec["name"])
+        for h in OPS["chain"]["heads"]:
+            self.assertEqual(validate_head(h), [])
+
+    def test_study_may_name_its_operator(self):
+        s = dict(APPLY["study"], operator_id=OPS["operators"][0]["operator_id"])
+        self.assertEqual(validate_study(s), [])
+        self.assertNotEqual(validate_study(dict(s, operator_id="darnit")), [])
+
+    def test_head_message_bytes(self):
+        from darnit_protocol.operators import head_message
+        ex = OPS["head_message_example"]
+        msg = head_message(ex["operator_id"], bytes.fromhex(ex["head_hex"]), ex["k"], ex["t_k"], ex["n_k"])
+        self.assertEqual(msg.hex(), ex["message_hex"])
+        self.assertTrue(msg.startswith(b"darnit/head/0.1\x00"))
+
+    def test_chain_links(self):
+        from darnit_protocol.operators import verify_chain
+        heads = OPS["chain"]["heads"]
+        self.assertEqual(verify_chain(heads), (True, "OK"))
+        self.assertEqual(verify_chain(heads[1:]), (False, "GAP"))
+        broken = [heads[0], dict(heads[1], prev_head_hex="00" * 32)]
+        self.assertEqual(verify_chain(broken), (False, "BROKEN_LINK"))
+
+
+@unittest.skipUnless(HAVE_CRYPTO, "needs the optional cryptography package")
+class TestOperatorSignatures(unittest.TestCase):
+    """DIP-0007 signature checks against hand-written expected reasons."""
+
+    def records(self):
+        return {r["operator_id"]: r for r in OPS["operators"]}
+
+    def test_record_cases(self):
+        from darnit_protocol.operators import verify_operator_record
+        for c in OPS["record_cases"]:
+            with self.subTest(c["name"]):
+                self.assertEqual(verify_operator_record(c["record"])[1], c["expect"])
+
+    def test_head_cases(self):
+        from darnit_protocol.operators import verify_signed_head
+        recs = self.records()
+        for c in OPS["head_cases"]:
+            with self.subTest(c["name"]):
+                self.assertEqual(verify_signed_head(c["head"], recs[c["operator"]])[1], c["expect"], c.get("note", ""))
+
+    def test_equivocation_is_detected(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from darnit_protocol.operators import find_equivocation, sign_head
+        rec = OPS["operators"][0]
+        honest = OPS["chain"]["heads"][0]
+        a1 = Ed25519PrivateKey.from_private_bytes(bytes([1]) * 32)  # vector-only seed
+        forked = sign_head(a1, opid=rec["operator_id"], key_id="a1", prev_head=ZERO_HEAD,
+                           root=bytes(32), k=1, t_k=honest["t_k"], n_k=0)
+        self.assertEqual(find_equivocation([honest], [rec]), [])
+        proofs = find_equivocation([honest, forked], [rec])
+        self.assertEqual(len(proofs), 1)
+        self.assertNotEqual(proofs[0][0]["head_hex"], proofs[0][1]["head_hex"])
+        # A forged head that does not verify is not proof against the operator.
+        self.assertEqual(find_equivocation([honest, dict(forked, sig_hex="00" * 64)], [rec]), [])
+
+
 if __name__ == "__main__":
     unittest.main()
