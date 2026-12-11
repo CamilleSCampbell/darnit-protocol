@@ -156,3 +156,116 @@ out.mkdir(exist_ok=True)
 (ROOT / "examples" / "study.example.json").write_text(json.dumps(STUDY, indent=2) + "\n", encoding="utf-8")
 (ROOT / "examples" / "reaction.example.json").write_text(json.dumps(reaction(1), indent=2) + "\n", encoding="utf-8")
 print(f"wrote {len(cases)} APPLY cases and ledger vectors")
+
+# ---------- DIP-0007: operators and signed heads ----------
+# Needs the optional `cryptography` package (Ed25519). Ed25519 signatures are
+# deterministic, so these vectors are reproducible. Seeds are fixed for vectors
+# only; real operator keys MUST be generated randomly.
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
+from darnit_protocol import operators as ops  # noqa: E402
+
+def _key(seed_byte):
+    return Ed25519PrivateKey.from_private_bytes(bytes([seed_byte]) * 32)
+
+A1, A2, B1 = _key(1), _key(2), _key(3)
+OP_A = ops.operator_id(ops.raw_public_key(A1))
+OP_B = ops.operator_id(ops.raw_public_key(B1))
+ROTATE_AT = "2027-01-01T00:00:00Z"
+record_a = {
+    "schema": "darnit.operator/0.1",
+    "operator_id": OP_A,
+    "name": "Example Lab",
+    "url": "https://example.org",
+    "log_url": "https://example.org/darnit-log",
+    "keys": [
+        {"key_id": "a1", "alg": "ed25519", "public_key_hex": ops.raw_public_key(A1).hex(),
+         "valid_from": "2026-12-01T00:00:00Z", "valid_until": ROTATE_AT},
+        {"key_id": "a2", "alg": "ed25519", "public_key_hex": ops.raw_public_key(A2).hex(),
+         "valid_from": ROTATE_AT, "valid_until": None, "endorsed_by": "a1",
+         "endorsement_sig_hex": ops.endorse_key(A1, OP_A, "a2", ops.raw_public_key(A2), ROTATE_AT)},
+    ],
+    "verification": {"tiers": [1, 2], "methods": ["sms", "paid_panel"]},
+    "conformance": {"spec_version": "0.1.6", "vectors_passed": True},
+}
+record_b = {
+    "schema": "darnit.operator/0.1",
+    "operator_id": OP_B,
+    "name": "Another Operator",
+    "url": "https://example.net",
+    "keys": [{"key_id": "a1", "alg": "ed25519", "public_key_hex": ops.raw_public_key(B1).hex(),
+              "valid_from": "2026-12-01T00:00:00Z", "valid_until": None}],
+    "verification": {"tiers": [1], "methods": ["sms"]},
+}
+t2 = "2027-01-02T00:00:00Z"
+head_1 = ops.sign_head(A1, opid=OP_A, key_id="a1", prev_head=ZERO_HEAD, root=root, k=1, t_k=t1, n_k=len(recorded))
+head_2 = ops.sign_head(A2, opid=OP_A, key_id="a2", prev_head=bytes.fromhex(head_1["head_hex"]),
+                       root=merkle_root([]), k=2, t_k=t2, n_k=0)
+wrong_key = ops.sign_head(A1, opid=OP_A, key_id="a1", prev_head=bytes.fromhex(head_1["head_hex"]),
+                          root=merkle_root([]), k=2, t_k=t2, n_k=0)
+replayed = dict(head_1, operator_id=OP_B)
+
+def _with(base, **over):
+    return dict(copy.deepcopy(base), **over)
+
+bad_record_id = _with(record_a, operator_id=OP_B)
+bad_endorsement = copy.deepcopy(record_a)
+bad_endorsement["keys"][1]["endorsement_sig_hex"] = "00" * 64
+
+# Expected reasons are written by hand from SPEC §8.4 and §8.7.
+operator_vectors = {
+    "spec": "darnit.protocol/0.1.6",
+    "operators": [record_a, record_b],
+    "head_message_example": {
+        "operator_id": OP_A, "head_hex": head_1["head_hex"], "k": 1, "t_k": t1, "n_k": len(recorded),
+        "message_hex": ops.head_message(OP_A, bytes.fromhex(head_1["head_hex"]), 1, t1, len(recorded)).hex(),
+    },
+    "record_cases": [
+        {"name": "valid_record_with_rotation", "record": record_a, "expect": "OK"},
+        {"name": "id_not_from_genesis_key", "record": bad_record_id, "expect": "OPERATOR_ID_MISMATCH"},
+        {"name": "rotation_not_endorsed", "record": bad_endorsement, "expect": "BAD_ENDORSEMENT"},
+    ],
+    "head_cases": [
+        {"name": "valid_genesis_key", "head": head_1, "operator": OP_A, "expect": "OK"},
+        {"name": "valid_after_rotation", "head": head_2, "operator": OP_A, "expect": "OK"},
+        {"name": "retired_key_after_rotation", "head": wrong_key, "operator": OP_A, "expect": "KEY_NOT_ACTIVE",
+         "note": "a1 stopped being valid at the rotation time, so it cannot sign batch 2."},
+        {"name": "count_changed", "head": _with(head_1, n_k=999), "operator": OP_A, "expect": "BAD_SIGNATURE",
+         "note": "n_k is signed; changing the reaction count breaks the signature."},
+        {"name": "root_changed", "head": _with(head_1, root_hex="11" * 32), "operator": OP_A, "expect": "HEAD_MISMATCH",
+         "note": "head_hex no longer follows from prev_head, root, k and t_k."},
+        {"name": "replayed_as_other_operator", "head": replayed, "operator": OP_B, "expect": "BAD_SIGNATURE",
+         "note": "The signature binds operator A's id, so it fails for operator B even with a matching key_id."},
+        {"name": "claims_wrong_operator", "head": head_1, "operator": OP_B, "expect": "OPERATOR_MISMATCH"},
+    ],
+    "chain": {"heads": [head_1, head_2], "expect": "OK"},
+}
+(out / "operators.json").write_text(json.dumps(operator_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+# ---------- DIP-0006: OpenTelemetry mapping ----------
+from darnit_protocol.otel import reaction_from_feedback, to_otel_events  # noqa: E402
+
+accepted = next(c for c in cases if c["expect"]["outcome"] == "ACCEPT")
+flagged = next(c for c in cases if c["expect"]["outcome"] == "FLAG")
+feedback_event = {"name": "gen_ai.evaluation.result", "attributes": {
+    "gen_ai.evaluation.name": "user-feedback",
+    "gen_ai.response.id": content_hash(OUT_A),
+    "gen_ai.evaluation.score.value": 1,
+}}
+feedback_reaction = reaction_from_feedback(
+    feedback_event, reaction_id="rx_fb_0001", study_id="example-app/thumbs-v1", prompt_id="p_0001",
+    prompt_hash=content_hash(PROMPT), model="provider-a/model-x", version="2026-11-20",
+    rater={"rater_hash": "hmac:" + "ab" * 32, "kind": "human", "verification_tier": 1},
+    consent={"scope": ["aggregate"], "version": "c-2026-12"},
+    created_at="2026-12-11T12:00:00Z", t_ms=2400)
+otel_vectors = {
+    "spec": "darnit.protocol/0.1.6",
+    "export": [
+        {"reaction_id": accepted["reaction"]["reaction_id"], "outcome": "ACCEPT", "operator_id": OP_A,
+         "events": to_otel_events(accepted["reaction"], "ACCEPT", operator_id=OP_A)},
+        {"reaction_id": flagged["reaction"]["reaction_id"], "outcome": "FLAG", "operator_id": None,
+         "events": to_otel_events(flagged["reaction"], "FLAG")},
+    ],
+    "import": {"event": feedback_event, "reaction": feedback_reaction},
+}
+(out / "otel.json").write_text(json.dumps(otel_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+print("wrote operator and OpenTelemetry vectors")
