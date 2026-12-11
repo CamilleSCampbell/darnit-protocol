@@ -1,0 +1,47 @@
+name: Study proposal
+description: Propose a study to run on the darnit protocol
+title: "[Study] "
+labels: ["study"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for proposing a study. Please don't include any participant data here.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What will people be asked to judge about AI outputs?
+    validations:
+      required: true
+  - type: input
+    id: authors
+    attributes:
+      label: Authors and affiliation
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How do you want to run it?
+      options:
+        - Hosted (darnit brings the raters)
+        - My raters (class, lab, community) on darnit's log
+        - My own operator log (DIP-0007)
+        - Not sure yet
+    validations:
+      required: true
+  - type: input
+    id: raters
+    attributes:
+      label: Raters and languages
+      placeholder: e.g. 200 US adults, English; or one class of 40, Spanish
+  - type: textarea
+    id: models
+    attributes:
+      label: Models and prompts
+      description: Which models, roughly how many prompts, and where the prompts come from
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Timeline, ethics review, funding, links to your related work

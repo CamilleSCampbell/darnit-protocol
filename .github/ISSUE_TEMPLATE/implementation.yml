@@ -1,0 +1,25 @@
+name: Implementation
+description: Announce or plan an implementation in another language
+title: "[Implementation] "
+labels: ["implementation"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repository link
+  - type: checkboxes
+    id: vectors
+    attributes:
+      label: Test vectors passed
+      options:
+        - label: apply.json
+        - label: apply_dips.json
+        - label: ledger.json
+        - label: operators.json
+        - label: otel.json
