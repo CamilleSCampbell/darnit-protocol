@@ -1,0 +1,12 @@
+{
+  "schema": "darnit.head/0.1",
+  "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+  "k": 1,
+  "t_k": "2026-12-10T00:00:00Z",
+  "n_k": 214,
+  "prev_head_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "root_hex": "8a1bc25003be3517aa7b67cb36d2aefbcaa4d44648c913f17b0dbde6c9b2fa7e",
+  "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c",
+  "key_id": "a1",
+  "sig_hex": "07302108957fda222a6f0dbbf6a99426bb9f360c223dbf7138fd3e428d8f146d245abd0fbb99ad9fed2adff81bb0ca58d0786f99abca845f22f41c9569693d03"
+}

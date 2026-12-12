@@ -82,6 +82,10 @@ def apply(state, r):
     if r["rater"]["verification_tier"] < study["min_verification_tier"]:
         new.quarantine.append(r)
         return QUARANTINE, "TIER_BELOW_MINIMUM", new
+    accepted = study.get("accepted_methods")
+    if accepted is not None and r["rater"].get("method") not in accepted:
+        new.quarantine.append(r)
+        return QUARANTINE, "METHOD_NOT_ACCEPTED", new
 
     new.recorded.append(r)
     new.used[r["study_id"]] = new.used.get(r["study_id"], 0) + 1

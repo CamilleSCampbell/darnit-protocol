@@ -1,0 +1,576 @@
+{
+  "spec": "darnit.protocol/0.1.7",
+  "operators": [
+    {
+      "schema": "darnit.operator/0.1",
+      "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "name": "Example Lab",
+      "url": "https://example.org",
+      "log_url": "https://example.org/darnit-log",
+      "keys": [
+        {
+          "key_id": "a1",
+          "alg": "ed25519",
+          "public_key_hex": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": "2027-01-01T00:00:00Z"
+        },
+        {
+          "key_id": "a2",
+          "alg": "ed25519",
+          "public_key_hex": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "valid_from": "2027-01-01T00:00:00Z",
+          "valid_until": null,
+          "endorsed_by": "a1",
+          "endorsement_sig_hex": "37e3cabdafd2a56d1ae26984d648a1c0f5f68aacac57db4e6ba9c2b665a8bda3b831aed9ee341ab0ce7f6e9fc4278303cfa7492d0e696f93ffb57781407fae0a"
+        }
+      ],
+      "verification": {
+        "tiers": [
+          1,
+          2
+        ],
+        "methods": [
+          "sms",
+          "paid_panel"
+        ]
+      },
+      "conformance": {
+        "spec_version": "0.1.6",
+        "vectors_passed": true
+      }
+    },
+    {
+      "schema": "darnit.operator/0.1",
+      "operator_id": "op:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709",
+      "name": "Another Operator",
+      "url": "https://example.net",
+      "keys": [
+        {
+          "key_id": "a1",
+          "alg": "ed25519",
+          "public_key_hex": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "valid_from": "2026-12-01T00:00:00Z",
+          "valid_until": null
+        }
+      ],
+      "verification": {
+        "tiers": [
+          1
+        ],
+        "methods": [
+          "sms"
+        ]
+      }
+    }
+  ],
+  "head": {
+    "schema": "darnit.head/0.1",
+    "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+    "k": 1,
+    "t_k": "2026-12-10T00:00:00Z",
+    "n_k": 214,
+    "prev_head_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "root_hex": "8a1bc25003be3517aa7b67cb36d2aefbcaa4d44648c913f17b0dbde6c9b2fa7e",
+    "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c",
+    "key_id": "a1",
+    "sig_hex": "07302108957fda222a6f0dbbf6a99426bb9f360c223dbf7138fd3e428d8f146d245abd0fbb99ad9fed2adff81bb0ca58d0786f99abca845f22f41c9569693d03"
+  },
+  "public_result": {
+    "schema": "darnit.result/0.1",
+    "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+    "study_id": "tagline-poll/v1",
+    "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+    "question": "Which tagline is funnier?",
+    "task_type": "pairwise",
+    "issued_at": "2026-12-11T12:00:00Z",
+    "visibility": "public",
+    "raters": {
+      "distinct": 214,
+      "min_tier": 1,
+      "methods": [
+        "cohort_code"
+      ]
+    },
+    "reactions": {
+      "accepted": 214,
+      "flagged": 0
+    },
+    "tallies": [
+      {
+        "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+        "model": "provider-a/model-x",
+        "shown": 214,
+        "picks": 142
+      },
+      {
+        "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+        "model": "provider-b/model-y",
+        "shown": 214,
+        "picks": 72
+      }
+    ],
+    "batches": {
+      "from_k": 1,
+      "to_k": 1,
+      "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+    },
+    "label": "funny-checked",
+    "key_id": "a1",
+    "sig_hex": "110db63711c89686cda2d65075216f2a36bfd22cf453f80303ba1886f53b41b0b27f1589757ce363704fc901621f0c6e7003564a46c69d1d513d6dc78b53bb09"
+  },
+  "private_result": {
+    "schema": "darnit.result/0.1",
+    "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+    "study_id": "tagline-poll/pilot",
+    "commitment": "sha256:b4b0402892b6766fcb238300933a0973ee06805c0db0bcb9da5dfdbcb472c554",
+    "question": "Which tagline is funnier?",
+    "task_type": "pairwise",
+    "issued_at": "2026-12-11T12:00:00Z",
+    "visibility": "private",
+    "raters": {
+      "distinct": 5,
+      "min_tier": 1,
+      "methods": [
+        "cohort_code"
+      ]
+    },
+    "reactions": {
+      "accepted": 5,
+      "flagged": 0
+    },
+    "tallies": [
+      {
+        "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+        "model": "provider-b/model-y",
+        "shown": 5,
+        "picks": 3
+      },
+      {
+        "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+        "model": "provider-a/model-x",
+        "shown": 5,
+        "picks": 2
+      }
+    ],
+    "batches": {
+      "from_k": 1,
+      "to_k": 1,
+      "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+    },
+    "key_id": "a1",
+    "sig_hex": "a0391a2d1b7378ed8c09b74a6d8e1b0578119416b83030ec0650ab2995eb651897dd03d8862061a1d49f4ea09ad33108db53e535461f753a7396453ee7f8180e"
+  },
+  "badge": {
+    "label": "funny-checked",
+    "message": "214 verified humans · darnit",
+    "shields_endpoint": {
+      "schemaVersion": 1,
+      "label": "funny-checked",
+      "message": "214 verified humans · darnit",
+      "color": "b5179e",
+      "labelColor": "24292f"
+    }
+  },
+  "cases": [
+    {
+      "name": "public_result",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/v1",
+        "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 214,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 214,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 214,
+            "picks": 142
+          },
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 214,
+            "picks": 72
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "label": "funny-checked",
+        "key_id": "a1",
+        "sig_hex": "110db63711c89686cda2d65075216f2a36bfd22cf453f80303ba1886f53b41b0b27f1589757ce363704fc901621f0c6e7003564a46c69d1d513d6dc78b53bb09"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "with_head": true,
+      "expect": "OK"
+    },
+    {
+      "name": "private_small_result",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/pilot",
+        "commitment": "sha256:b4b0402892b6766fcb238300933a0973ee06805c0db0bcb9da5dfdbcb472c554",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "private",
+        "raters": {
+          "distinct": 5,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 5,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 5,
+            "picks": 3
+          },
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 5,
+            "picks": 2
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "key_id": "a1",
+        "sig_hex": "a0391a2d1b7378ed8c09b74a6d8e1b0578119416b83030ec0650ab2995eb651897dd03d8862061a1d49f4ea09ad33108db53e535461f753a7396453ee7f8180e"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "with_head": false,
+      "expect": "OK",
+      "note": "Valid as private feedback for the author. No badge can be made from it."
+    },
+    {
+      "name": "small_result_marked_public",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/pilot",
+        "commitment": "sha256:b4b0402892b6766fcb238300933a0973ee06805c0db0bcb9da5dfdbcb472c554",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 5,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 5,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 5,
+            "picks": 3
+          },
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 5,
+            "picks": 2
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "key_id": "a1",
+        "sig_hex": "8332315238e8150066eeacf1ec2d1d2c743bc19d215a540c1a4f627404381790bbf9d318078965fec38cc7a850187135d014fcf716e03abefa143fb1e1e68d0e"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "with_head": false,
+      "expect": "BELOW_PRIVACY_FLOOR",
+      "note": "Even correctly signed, 5 raters cannot be public (SPEC §9)."
+    },
+    {
+      "name": "public_with_tier_zero",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/v1",
+        "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 214,
+          "min_tier": 0,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 214,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 214,
+            "picks": 142
+          },
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 214,
+            "picks": 72
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "label": "funny-checked",
+        "key_id": "a1",
+        "sig_hex": "4803774a912d9becf11f5bcd56eb2419714d04bfa0d730ad89dd4128e6fd51195cf5f7cfcaa2087df725afe282d8d9ac84ddc3589635ae78aae85acc81b3b402"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "with_head": false,
+      "expect": "UNVERIFIED_PUBLIC",
+      "note": "Tier 0 never counts toward anything public (SPEC §6)."
+    },
+    {
+      "name": "more_picks_than_shown",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/v1",
+        "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 214,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 214,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 214,
+            "picks": 999
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "label": "funny-checked",
+        "key_id": "a1",
+        "sig_hex": "bbdbe1a93d8263e5ffec3413ea1a355ddbc862cd126c1659db438f5162c1982df95567dc943109aca9ad0abd5fff6ceed00131e612a34dd5d468cd4b5f02c205"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "with_head": false,
+      "expect": "INCONSISTENT"
+    },
+    {
+      "name": "count_changed_after_signing",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/v1",
+        "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 214,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 214,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 214,
+            "picks": 152
+          },
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 214,
+            "picks": 72
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "label": "funny-checked",
+        "key_id": "a1",
+        "sig_hex": "110db63711c89686cda2d65075216f2a36bfd22cf453f80303ba1886f53b41b0b27f1589757ce363704fc901621f0c6e7003564a46c69d1d513d6dc78b53bb09"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "with_head": false,
+      "expect": "BAD_SIGNATURE"
+    },
+    {
+      "name": "wrong_operator",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/v1",
+        "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 214,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 214,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 214,
+            "picks": 142
+          },
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 214,
+            "picks": 72
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "label": "funny-checked",
+        "key_id": "a1",
+        "sig_hex": "110db63711c89686cda2d65075216f2a36bfd22cf453f80303ba1886f53b41b0b27f1589757ce363704fc901621f0c6e7003564a46c69d1d513d6dc78b53bb09"
+      },
+      "operator": "op:b62e867fa2f33afe62d5d6b1642e1621d543307846b2a57b897e710919b76709",
+      "with_head": false,
+      "expect": "OPERATOR_MISMATCH"
+    },
+    {
+      "name": "head_of_another_batch",
+      "result": {
+        "schema": "darnit.result/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "study_id": "tagline-poll/v1",
+        "commitment": "sha256:4ea980b5da30d277c8183f9aa8f6814b32677db3a2674f6317cbd973c3ba5ef3",
+        "question": "Which tagline is funnier?",
+        "task_type": "pairwise",
+        "issued_at": "2026-12-11T12:00:00Z",
+        "visibility": "public",
+        "raters": {
+          "distinct": 214,
+          "min_tier": 1,
+          "methods": [
+            "cohort_code"
+          ]
+        },
+        "reactions": {
+          "accepted": 214,
+          "flagged": 0
+        },
+        "tallies": [
+          {
+            "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "model": "provider-a/model-x",
+            "shown": 214,
+            "picks": 142
+          },
+          {
+            "output_hash": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "model": "provider-b/model-y",
+            "shown": 214,
+            "picks": 72
+          }
+        ],
+        "batches": {
+          "from_k": 1,
+          "to_k": 1,
+          "head_hex": "0ac4fdc61b40cdf72e13169a73ef1757b90422be9def7501e8ba2064236ddf4c"
+        },
+        "label": "funny-checked",
+        "key_id": "a1",
+        "sig_hex": "110db63711c89686cda2d65075216f2a36bfd22cf453f80303ba1886f53b41b0b27f1589757ce363704fc901621f0c6e7003564a46c69d1d513d6dc78b53bb09"
+      },
+      "operator": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "head": {
+        "schema": "darnit.head/0.1",
+        "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+        "k": 1,
+        "t_k": "2026-12-10T00:00:00Z",
+        "n_k": 5,
+        "prev_head_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+        "root_hex": "28733d4ccbac60c2eb74b201fe133764b15ad2fe1143acb9333f5accecf8d369",
+        "head_hex": "cdea8298da2723dbc0db86a723adf364f5cbb4c81dff87c555b5af8168232139",
+        "key_id": "a1",
+        "sig_hex": "c6e2f62f3c8c0472e6e427392daa6e0b9f17c7e8feb5951ffe794ff57d3f492c286d756471b47a51ca2a56314c9bfea50e22a77cf852ab476481c59a6aca8c0b"
+      },
+      "expect": "HEAD_MISMATCH",
+      "note": "The head is validly signed but is not the one this result names."
+    }
+  ]
+}
