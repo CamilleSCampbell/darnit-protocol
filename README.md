@@ -96,6 +96,18 @@ Open a DIP (see [`dips/DIP-0001-process.md`](dips/DIP-0001-process.md)). Changes
 - Gossip of signed heads between operators.
 - Scoring code (Bradley-Terry with cluster bootstrap, style control) as its own versioned package.
 
+## Studies run on the protocol
+
+| Study | Authors | Raters | Status |
+| --- | --- | --- | --- |
+| *Yours?* | Open a [Study proposal](../../issues/new/choose) | | |
+
+Each study has a folder in [`studies/`](studies/) with its preregistration, signed heads and aggregate results.
+
+## Contributing
+
+Run a study, propose a DIP, or build an implementation in another language: see [`CONTRIBUTING.md`](CONTRIBUTING.md). To cite the protocol, use [`CITATION.cff`](CITATION.cff).
+
 ## License
 
 The specification (`SPEC.md`, `schemas/`, `dips/`, `test-vectors/`, `examples/`, `research/`) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so anyone can implement the protocol. The code (`reference/`, `tools/`, `tests/`) is under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). See [`LICENSE.md`](LICENSE.md).
