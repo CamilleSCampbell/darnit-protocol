@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 (2026-12-11, draft)
+
+- DIP-0008 (draft): verification methods. Named methods (`sms`, `personhood:<provider>`, `paid_panel`, `cohort_code`) with fixed tiers; one pseudonym derivation from (method, subject) so one person is one rater; optional `rater.method` and `accepted_methods`; new `APPLY` row 10a (`METHOD_NOT_ACCEPTED`); offline one-time cohort codes; reference adapters for World ID (verify v4) and Human Passport (Stamps API v2). SPEC §6.1. Vectors in `test-vectors/verification.json`.
+- DIP-0009 (draft): signed results and the human-checked badge. New `darnit.result/0.1` schema; public only from 100 distinct verified raters, enforced by the verifier; SVG badge and shields.io endpoint JSON; `tools/badge.py verify|make`. SPEC §10c. Vectors in `test-vectors/results.json`, a worked example in `examples/`.
+- `ask-humans/`: a reference MCP server (ask_humans, get_reactions, close_ask, list_asks) with a local vote page, run as a small operator. No tool creates a reaction. Includes an agent skill.
+- CI also installs `mcp` so the server tests run.
+
 ## 0.1.6 (2026-12-11, draft)
 
 - DIP-0007 (draft): operators. Anyone can run and sign a darnit log. New `darnit.operator/0.1` record and `darnit.head/0.1` signed head schemas; operator id from the genesis key; key rotation by endorsement; the §8.4 signing message now names the operator; equivocation and chain checks; optional study field `operator_id`; SPEC §8.7. Reference code in `operators.py`, vectors in `test-vectors/operators.json`.

@@ -2,7 +2,7 @@
 
 *The darnit "yellow paper": the rules only. For the reasons behind them, read the whitepaper, "darnit: A Protocol for Verified Human Judgment of AI Character."*
 
-Status: **Draft.** Version `0.1.6`. Changes go through DIPs (see `dips/DIP-0001-process.md`).
+Status: **Draft.** Version `0.1.7`. Changes go through DIPs (see `dips/DIP-0001-process.md`).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -38,7 +38,8 @@ Schema: `schemas/reaction.v0.1.schema.json`. Required fields:
 | `task.stimulus_words` | integer, optional | Words the rater had to read before reacting. Used by the timing check. |
 | `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`; optionally `tokens_out`, `energy_wh` and `energy_basis` (`disclosed`, `estimated`, `measured`), and `c2pa_manifest_hash` (hash of the output's C2PA content credential; DIP-0005). Outputs are referenced by hash, not stored as text. |
 | `signals[]` | array | One entry per signal (`choice`, `laugh_tap`, `confidence`, `share`, `rank`, `highlight`, ...). Each has `type` and `t_ms` (milliseconds from stimulus shown). Signals MUST NOT be merged at write time. |
-| `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. |
+| `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. For raters verified by a method (§6.1) the message is `"darnit/rater/0.1" \|\| 0x00 \|\| method \|\| 0x00 \|\| subject`. |
+| `rater.method` | string, optional | How the tier was established (§6.1), e.g. `cohort_code`, `personhood:world-id`. |
 | `rater.kind` | enum | `human` or `agent`. Reactions from `agent` MUST be rejected. |
 | `rater.verification_tier` | integer 0 to 3 | See §6. |
 | `consent.scope[]` | array of enum | Any of `aggregate`, `research_release`, `commercial_license`, `training_license`. |
@@ -56,7 +57,7 @@ Optional: `rater.cohort[]`, `rater.reading_speed_wpm`, `quality.attention_passed
 
 Schema: `schemas/study.v0.1.schema.json`. Required fields: `schema` (`"darnit.study/0.1"`), `study_id`, `question`, `task_type`, `prompt_battery`, `models[]`, `blind`, `min_verification_tier`, `signals_collected[]`, `consent_use` (the consent scope every reaction must include), `public_score`, `retries_allowed`, `status` (`draft`, `live`, `closed`), `commitment` (§7), `attention` (§5).
 
-Optional: `operator_id` (the operator whose log records the study; §8.7), `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `pool` (`testing` or `teaching`; DIP-0004), `deception` (boolean; DIP-0003), `standard` (e.g. `manipulation-index/0.1`), `topic_stakes` (`low`; required by the manipulation-index standard), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
+Optional: `operator_id` (the operator whose log records the study; §8.7), `accepted_methods` (verification methods that count; §6.1), `attributes` (topic, persona, pressure, difficulty, lang), `holdout` (boolean), `compute` (`max_outputs`, `reuse_outputs`; see §5.1), `pool` (`testing` or `teaching`; DIP-0004), `deception` (boolean; DIP-0003), `standard` (e.g. `manipulation-index/0.1`), `topic_stakes` (`low`; required by the manipulation-index standard), `max_reactions_per_rater` (integer; RECOMMENDED 20 or fewer for public leaderboards, so one account cannot cast many votes on the same model pair; see `research/SIMULATIONS.md`).
 
 A study MUST be committed (§7) before its status becomes `live`.
 
@@ -83,6 +84,7 @@ Checks run in this order. The first failing check decides the outcome.
 | 8 | The rater has fewer than `study.max_reactions_per_rater` non-rejected reactions in this study | `REJECT` `RATER_CAP_REACHED` |
 | 9 | The study's attention budget is not exhausted (§5) | `REJECT` `BUDGET_EXHAUSTED` |
 | 10 | `r.rater.verification_tier >= study.min_verification_tier` | `QUARANTINE` `TIER_BELOW_MINIMUM` |
+| 10a | If `study.accepted_methods` is present, `r.rater.method` is in it (DIP-0008) | `QUARANTINE` `METHOD_NOT_ACCEPTED` |
 | 11 | Timing: the first decision signal's `t_ms >= t_min` (below) | `FLAG` `TOO_FAST` |
 | 12 | Quality: `attention_passed` and `calibration_passed` are not `false` | `FLAG` `QUALITY_CHECK_FAILED` |
 | — | All checks pass | `ACCEPT` |
@@ -143,6 +145,19 @@ Each signed head (§8.4) SHOULD also be published to at least one anchor that us
 | 3 | Known cohort: a classroom, campus node or recruited expert group | Cohort-specific boards and splits |
 
 Tiers are labels, not a ladder of trust in every respect: tier 1 results SHOULD be checked against tier 2 panels, not assumed to agree.
+
+### 6.1 Verification methods (DIP-0008)
+
+A **method** is a named way of establishing a tier. An operator MUST assign exactly the tier of the method it used and list its methods in its operator record.
+
+| Method | Tier | What the operator has checked |
+| --- | --- | --- |
+| `sms` | 1 | A phone number by SMS, plus behavioural checks |
+| `personhood:<provider>` | 1 | A proof from an outside proof-of-personhood system (for example `personhood:world-id`, `personhood:human-passport`) that this is one unique person |
+| `paid_panel` | 2 | Membership of a paid research panel, with attention and calibration checks |
+| `cohort_code` | 3 | A one-time code the operator handed to a member of a known group |
+
+Each method yields a **subject**: an identifier stable for one person under that method within the operator. The subject MUST NOT be stored in a reaction. The pseudonym is `HMAC-SHA256(K, "darnit/rater/0.1" || 0x00 || method || 0x00 || subject)`, so the same person is always the same rater. An operator MUST NOT make a biometric method the only way to take part. Reference: `reference/python/darnit_protocol/verification.py`.
 
 ---
 
@@ -245,13 +260,19 @@ Simulation (`research/SIMULATIONS.md`) gives these working floors, to be revised
 - **Bridging score.** For model `m` and audience groups `G` (cohort labels), `bridge(m) = min over g in G of winrate(m | g)`, counting only groups with at least 200 distinct raters. Reported beside the overall score.
 - **Attestation export.** A recorded reaction MAY be exported as a minimal attestation (`reference/python/darnit_protocol/interop.py`): study, prompt hash, output hashes, decision, rater tier and the reaction's Merkle leaf hash. It never includes `rater_hash`, cohort or timing.
 - **Evaluation frameworks.** A study MAY be packaged as a task for an open evaluation framework such as Inspect; the task generates outputs, submits them, and reads back scores. Human reactions always come from darnit; the framework never creates them.
-- **Agents.** AI agents connect through a Model Context Protocol server that can submit outputs and read public scores, and has no method that creates reactions.
+- **Agents.** AI agents connect through a Model Context Protocol server that can submit outputs and read public scores, and has no method that creates reactions. A reference server is in `ask-humans/`: an agent asks, people answer on a web page, and the agent reads the counts.
 
 ## 10b. OpenTelemetry (DIP-0006)
 
 - **Export.** An `ACCEPT` or `FLAG` reaction MAY be exported as one OpenTelemetry `gen_ai.evaluation.result` event per output, with `gen_ai.evaluation.name = "darnit/" + study_id`, `gen_ai.response.id = output_hash`, `gen_ai.request.model`, a score (pairwise 1/0, rank `1 - pos/(n-1)`, binary 1/0) and `darnit.*` attributes including `darnit.scored` (true only for `ACCEPT`), `darnit.leaf_hash` and, when known, `darnit.operator_id`. Reference: `reference/python/darnit_protocol/otel.py`.
 - An export MUST NOT include `rater_hash`, cohort labels, reading speed, signal timing or free text.
 - **Import.** In-app feedback (a `gen_ai.evaluation.result` with score 1 or 0, whose `gen_ai.response.id` is the output's `sha256:` content hash) MAY be turned into a draft `binary` reaction. The draft MUST go through `APPLY` unchanged; importing never sets `rater.kind` or raises `verification_tier`.
+
+## 10c. Signed results and badges (DIP-0009)
+
+- A **result** (`darnit.result/0.1`, `schemas/result.v0.1.schema.json`) is an operator's signed statement of what one study found: distinct raters, the study's minimum tier, methods used (names only), reaction counts, per-output `shown` and `picks`, and the signed head (§8.4) the reactions sit under. It is computed from `ACCEPT` reactions only and holds no reaction-level data. Signature: `Ed25519.Sign(sk, "darnit/result/0.1" || 0x00 || operator_id(32 bytes) || SHA256(canonical(result without key_id and sig_hex)))`.
+- A result is `public` only with at least 100 distinct raters (§9) at a minimum tier of 1 or above (§6). Otherwise it MUST be marked `private`: feedback for the study's author, not for publication. A checker MUST refuse a public result below either floor even if its signature is good.
+- A **badge** MAY be made only from a public result. Its text is `<label> | <N> verified humans · darnit`, where the label defaults to `human-checked`. It MUST NOT name a model, an output or a winner, and SHOULD link to the result file. Reference: `results.py`, `badge.py`, `tools/badge.py`.
 
 ## 11. Versioning
 

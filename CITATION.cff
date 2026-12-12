@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Campbell
     given-names: Camille
-version: "0.1.6"
+version: "0.1.7"
 date-released: "2026-12-11"
 repository-code: "https://github.com/CamilleSCampbell/darnit-protocol"
 url: "https://darnit.ai/lab"

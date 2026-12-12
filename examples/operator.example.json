@@ -1,0 +1,39 @@
+{
+  "schema": "darnit.operator/0.1",
+  "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+  "name": "Example Lab",
+  "url": "https://example.org",
+  "log_url": "https://example.org/darnit-log",
+  "keys": [
+    {
+      "key_id": "a1",
+      "alg": "ed25519",
+      "public_key_hex": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+      "valid_from": "2026-12-01T00:00:00Z",
+      "valid_until": "2027-01-01T00:00:00Z"
+    },
+    {
+      "key_id": "a2",
+      "alg": "ed25519",
+      "public_key_hex": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+      "valid_from": "2027-01-01T00:00:00Z",
+      "valid_until": null,
+      "endorsed_by": "a1",
+      "endorsement_sig_hex": "37e3cabdafd2a56d1ae26984d648a1c0f5f68aacac57db4e6ba9c2b665a8bda3b831aed9ee341ab0ce7f6e9fc4278303cfa7492d0e696f93ffb57781407fae0a"
+    }
+  ],
+  "verification": {
+    "tiers": [
+      1,
+      2
+    ],
+    "methods": [
+      "sms",
+      "paid_panel"
+    ]
+  },
+  "conformance": {
+    "spec_version": "0.1.6",
+    "vectors_passed": true
+  }
+}

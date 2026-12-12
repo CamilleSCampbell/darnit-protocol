@@ -269,3 +269,119 @@ otel_vectors = {
 }
 (out / "otel.json").write_text(json.dumps(otel_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print("wrote operator and OpenTelemetry vectors")
+
+# ---------- DIP-0008: verification methods ----------
+from darnit_protocol import verification as ver  # noqa: E402
+
+RATER_KEY = bytes([7]) * 32  # fixed for vectors only; a real rater key MUST be random and kept apart from reactions
+METHODS_STUDY = dict(copy.deepcopy(STUDY), study_id="class-poll/v1", question="Which headline is clearer?",
+                     accepted_methods=["cohort_code", "personhood:world-id"], max_reactions_per_rater=1)
+METHODS_STUDY["commitment"] = commit(dict(study_spec, battery="class-poll/v1"), NONCE)
+
+def vrater(method, subject, tier):
+    r = {"rater_hash": ver.rater_hash_for(RATER_KEY, method or "unverified", subject), "kind": "human", "verification_tier": tier}
+    if method:
+        r["method"] = method
+    return r
+
+method_cases = []
+def mcase(name, n, rater, outcome, reason, note):
+    r = reaction(n, study_id="class-poll/v1")
+    r["rater"] = rater
+    method_cases.append({"name": name, "note": note, "reaction": r, "expect": {"outcome": outcome, "reason": reason}})
+
+# Expected outcomes are written by hand from SPEC §4 rows 10 and 10a.
+mcase("accept_cohort_code", 201, vrater("cohort_code", "mkt-420#0", 3), "ACCEPT", "OK", "A listed method at or above the minimum tier.")
+mcase("accept_personhood", 202, vrater("personhood:world-id", "0x2a", 1), "ACCEPT", "OK", "An outside proof-of-personhood credential is tier 1.")
+mcase("quarantine_method_not_listed", 203, vrater("sms", "+15550100", 1), "QUARANTINE", "METHOD_NOT_ACCEPTED", "Tier is high enough, but the study does not accept this method.")
+mcase("quarantine_no_method", 204, {"rater_hash": "hmac:" + "ab" * 32, "kind": "human", "verification_tier": 2}, "QUARANTINE", "METHOD_NOT_ACCEPTED", "The study lists methods, so a reaction that names none is not counted.")
+mcase("quarantine_tier_first", 205, vrater("cohort_code", "mkt-420#1", 0), "QUARANTINE", "TIER_BELOW_MINIMUM", "The tier check (row 10) runs before the method check (row 10a).")
+mcase("reject_same_person_again", 206, vrater("cohort_code", "mkt-420#0", 3), "REJECT", "DUPLICATE", "Same code, same pseudonym: one person cannot vote twice.")
+
+verification_vectors = {
+    "spec": "darnit.protocol/0.1.7",
+    "rater_key_hex": RATER_KEY.hex(),
+    "rater_hashes": [
+        {"method": m, "subject": s, "rater_hash": ver.rater_hash_for(RATER_KEY, m, s)}
+        for m, s in [("cohort_code", "mkt-420#0"), ("personhood:world-id", "0x2a"), ("sms", "+15550100")]
+    ],
+    "method_tiers": {m: ver.tier_for(m) for m in ["sms", "personhood:world-id", "personhood:human-passport", "paid_panel", "cohort_code"]},
+    "cohort_codes": {"cohort_id": "mkt-420", "codes": ver.cohort_codes(RATER_KEY, "mkt-420", 3)},
+    "study": METHODS_STUDY,
+    "cases": method_cases,
+}
+(out / "verification.json").write_text(json.dumps(verification_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+# ---------- DIP-0009: signed results and the human-checked badge ----------
+from darnit_protocol import LedgerState, apply as apply_fn  # noqa: E402
+from darnit_protocol.badge import badge_svg, shields_endpoint  # noqa: E402
+from darnit_protocol.results import build_result, sign_result  # noqa: E402
+
+def poll(study_id, n_raters, pick_a_every):
+    """A synthetic study: n_raters cohort-code raters, each picking A or B once. Returns (study, ACCEPT reactions)."""
+    study = dict(copy.deepcopy(STUDY), study_id=study_id, question="Which tagline is funnier?", max_reactions_per_rater=1,
+                 attention={"cap": 500, "price_usd": 0, "seconds_per_task": 12, "paid_panel": False})
+    study["commitment"] = commit(dict(study_spec, battery=study_id), NONCE)
+    state = LedgerState(studies={study_id: study})
+    for i in range(n_raters):
+        r = reaction(1000 + i, study_id=study_id)
+        r["rater"] = vrater("cohort_code", f"campus#{i}", 3)
+        r["signals"][1]["value"] = "A" if i % pick_a_every else "B"
+        outcome, _, state = apply_fn(state, r)
+        assert outcome == "ACCEPT"
+    return study, state.scored()
+
+big_study, big_scored = poll("tagline-poll/v1", 214, 3)
+small_study, small_scored = poll("tagline-poll/pilot", 5, 2)
+big_root = merkle_root(big_scored)
+result_head = ops.sign_head(A1, opid=OP_A, key_id="a1", prev_head=ZERO_HEAD, root=big_root, k=1, t_k=t1, n_k=len(big_scored))
+batches = {"from_k": 1, "to_k": 1, "head_hex": result_head["head_hex"]}
+issued = "2026-12-11T12:00:00Z"
+
+public_result = sign_result(A1, build_result(big_study, big_scored, operator_id=OP_A, issued_at=issued, batches=batches, label="funny-checked"), "a1")
+private_result = sign_result(A1, build_result(small_study, small_scored, operator_id=OP_A, issued_at=issued, batches=batches), "a1")
+
+def resigned(base, **over):
+    r = {k: v for k, v in copy.deepcopy(base).items() if k not in ("key_id", "sig_hex")}
+    for path, value in over.items():
+        target = r
+        keys = path.split("__")
+        for k in keys[:-1]:
+            target = target[k]
+        target[keys[-1]] = value
+    return sign_result(A1, r, "a1")
+
+tampered = copy.deepcopy(public_result)
+tampered["tallies"][0]["picks"] += 10
+other_head = ops.sign_head(A1, opid=OP_A, key_id="a1", prev_head=ZERO_HEAD, root=merkle_root(small_scored), k=1, t_k=t1, n_k=5)
+
+# Expected reasons are written by hand from DIP-0009 §3.
+result_vectors = {
+    "spec": "darnit.protocol/0.1.7",
+    "operators": [record_a, record_b],
+    "head": result_head,
+    "public_result": public_result,
+    "private_result": private_result,
+    "badge": {"label": "funny-checked", "message": "214 verified humans · darnit", "shields_endpoint": shields_endpoint(public_result)},
+    "cases": [
+        {"name": "public_result", "result": public_result, "operator": OP_A, "with_head": True, "expect": "OK"},
+        {"name": "private_small_result", "result": private_result, "operator": OP_A, "with_head": False, "expect": "OK",
+         "note": "Valid as private feedback for the author. No badge can be made from it."},
+        {"name": "small_result_marked_public", "result": resigned(private_result, visibility="public"), "operator": OP_A, "with_head": False,
+         "expect": "BELOW_PRIVACY_FLOOR", "note": "Even correctly signed, 5 raters cannot be public (SPEC §9)."},
+        {"name": "public_with_tier_zero", "result": resigned(public_result, raters__min_tier=0), "operator": OP_A, "with_head": False,
+         "expect": "UNVERIFIED_PUBLIC", "note": "Tier 0 never counts toward anything public (SPEC §6)."},
+        {"name": "more_picks_than_shown", "result": resigned(public_result, tallies=[dict(public_result["tallies"][0], picks=999)]), "operator": OP_A,
+         "with_head": False, "expect": "INCONSISTENT"},
+        {"name": "count_changed_after_signing", "result": tampered, "operator": OP_A, "with_head": False, "expect": "BAD_SIGNATURE"},
+        {"name": "wrong_operator", "result": public_result, "operator": OP_B, "with_head": False, "expect": "OPERATOR_MISMATCH"},
+        {"name": "head_of_another_batch", "result": public_result, "operator": OP_A, "head": other_head, "expect": "HEAD_MISMATCH",
+         "note": "The head is validly signed but is not the one this result names."},
+    ],
+}
+(out / "results.json").write_text(json.dumps(result_vectors, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(ROOT / "examples" / "result.example.json").write_text(json.dumps(public_result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(ROOT / "examples" / "operator.example.json").write_text(json.dumps(record_a, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(ROOT / "examples" / "head.example.json").write_text(json.dumps(result_head, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(ROOT / "examples" / "darnit-badge.svg").write_text(badge_svg(public_result), encoding="utf-8")
+print("wrote verification, result and badge vectors")

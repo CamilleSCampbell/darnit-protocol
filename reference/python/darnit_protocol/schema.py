@@ -97,3 +97,7 @@ def validate_operator(record):
 
 def validate_head(signed_head):
     return validate(signed_head, HEAD_SCHEMA)
+
+
+def validate_result(result):
+    return validate(result, load_schema("result.v0.1.schema.json"))
