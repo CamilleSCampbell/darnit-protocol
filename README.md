@@ -1,6 +1,6 @@
 # darnit protocol
 
-**One verified human reaction to one AI output, recorded in an open, checkable format.**
+**darnit standardizes the evidence of how verified people react to AI: who counts as a rater, what they consented to, when a study's rules were locked, and which reactions count. It records that evidence on proven transparency-log technology instead of inventing its own.**
 
 This repository is the specification and reference implementation of the darnit protocol: the rules for recording how real people react to AI (is it funny, does it flatter, does it hold its ground) and for publishing those reactions in an append-only ledger anyone can audit.
 
@@ -54,6 +54,26 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
    ![funny-checked: 214 verified humans · darnit](examples/darnit-badge.svg)
 
 Two rules never change: **an agent can submit, but only a verified human can react**, and **money never buys a score**.
+
+## What darnit adds, and what it builds on
+
+**darnit standardizes the evidence of how verified people react to AI: who counts as a rater, what they consented to, when a study's rules were locked, and which reactions count. It records that evidence on proven transparency-log technology instead of inventing its own.**
+
+The ledger is not new. It follows RFC 6962 (Certificate Transparency) for Merkle trees and inclusion proofs, and OpenTimestamps for timestamps. What's new is the layer on top: the reaction object, verification tiers, consent and debrief rules, preregistration, minimum samples for public claims, and the `APPLY` checks that decide which reactions count.
+
+## Related work
+
+| Project | What it does | What darnit adds |
+| --- | --- | --- |
+| [Certificate Transparency (RFC 6962)](https://www.rfc-editor.org/rfc/rfc6962) | Public, append-only Merkle logs of TLS certificates. | Same log construction, applied to human reactions instead of certificates. |
+| [Verifiable Evals](https://pypi.org/project/verievals/) | Signed, reproducible records of automated benchmark runs, in an RFC 6962 Merkle log with inclusion proofs. | The human side: verified raters, consent, preregistration and admission rules. Verifiable Evals scores with deterministic code; darnit records people. |
+| [Verifiable AI Provenance Framework (VAP)](https://www.ietf.org/archive/id/draft-kamimura-vap-framework-03.html) | Individual IETF draft: an architecture for auditable AI decision trails built on SCITT, COSE and RATS. | A concrete record type for one kind of evidence VAP leaves out: how a verified person reacted to an AI output. A future DIP could express darnit reactions as SCITT signed statements. |
+| [AI Evaluation Claim Preservation](https://www.ietf.org/archive/id/draft-abak-ai-evaluation-claim-preservation-01.html) | Individual IETF draft: requirements for keeping evaluation claims intact as records move between tools. | Human-produced evaluation records, with rater verification and consent kept attached. |
+| [Inspect](https://inspect.aisi.org.uk/) | Open-source evaluation framework whose logs are a core research artifact. | Human-judged results. darnit already exports to Inspect (DIP-0005). |
+| [PANEL](https://github.com/matteospanio/panel) | Self-hosted framework for human evaluation studies, with consent-version tracking and an append-only audit trail. | A public ledger anyone can verify without trusting the study's host, plus shared admission rules across studies. |
+| Arena-style leaderboards (LMArena, Design Arena) | Large-scale pairwise human voting on AI outputs. | Published admission rules, preregistered studies, rank ranges and minimum samples, so the votes and the ranking can be checked from outside. |
+
+If we've missed related work, please open an issue titled `related:`.
 
 ## Quick start
 
