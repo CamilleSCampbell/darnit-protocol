@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darnit.ai/schemas/result.v0.1.schema.json",
+  "title": "darnit signed result v0.1",
+  "description": "An operator's signed statement of what one study found (SPEC \u00a710c, DIP-0009). No reaction-level data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "operator_id",
+    "study_id",
+    "commitment",
+    "question",
+    "task_type",
+    "issued_at",
+    "visibility",
+    "raters",
+    "reactions",
+    "tallies",
+    "batches"
+  ],
+  "properties": {
+    "schema": {
+      "const": "darnit.result/0.1"
+    },
+    "operator_id": {
+      "type": "string",
+      "pattern": "^op:[0-9a-f]{64}$"
+    },
+    "study_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commitment": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "question": {
+      "type": "string"
+    },
+    "task_type": {
+      "enum": [
+        "pairwise",
+        "rank",
+        "binary",
+        "free_text_match",
+        "dialogue",
+        "social_deduction"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "pattern": "^[a-z]{2,16}-checked$",
+      "description": "Badge label, e.g. human-checked or funny-checked."
+    },
+    "issued_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "private"
+      ],
+      "description": "public needs at least 100 distinct raters at tier 1 or above (SPEC \u00a79, \u00a76)."
+    },
+    "raters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "distinct",
+        "min_tier",
+        "methods"
+      ],
+      "properties": {
+        "distinct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_tier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "methods": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(:[a-z0-9][a-z0-9-]*)?$"
+          }
+        }
+      }
+    },
+    "reactions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "flagged"
+      ],
+      "properties": {
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flagged": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "tallies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "output_hash",
+          "model",
+          "shown",
+          "picks"
+        ],
+        "properties": {
+          "output_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "model": {
+            "type": "string"
+          },
+          "shown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "picks": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "batches": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_k",
+        "to_k",
+        "head_hex"
+      ],
+      "properties": {
+        "from_k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "to_k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "head_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sig_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$"
+    }
+  }
+}

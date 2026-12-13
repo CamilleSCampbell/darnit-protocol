@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darnit.ai/schemas/head.v0.1.schema.json",
+  "title": "darnit signed head v0.1",
+  "description": "One operator's signed chain head for batch k (SPEC \u00a78.4, DIP-0007).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "operator_id",
+    "k",
+    "t_k",
+    "n_k",
+    "prev_head_hex",
+    "root_hex",
+    "head_hex",
+    "key_id",
+    "sig_hex"
+  ],
+  "properties": {
+    "schema": {
+      "const": "darnit.head/0.1"
+    },
+    "operator_id": {
+      "type": "string",
+      "pattern": "^op:[0-9a-f]{64}$"
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "t_k": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "n_k": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prev_head_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "root_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "head_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sig_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use the darnit protocol or its data, please cite it as below."
+title: "darnit protocol: one verified human reaction to one AI output"
+type: software
+authors:
+  - family-names: Campbell
+    given-names: Camille
+version: "0.1.7"
+date-released: "2026-12-11"
+repository-code: "https://github.com/CamilleSCampbell/darnit-protocol"
+url: "https://darnit.ai/lab"
+abstract: >-
+  An open specification and reference implementation for recording how
+  verified humans react to AI outputs, with preregistered studies, a
+  fixed state transition function (APPLY), and signed, append-only logs
+  that any operator can run and anyone can audit.
+keywords:
+  - human feedback
+  - AI evaluation
+  - transparency log
+  - preregistration
+  - humor
+license:
+  - CC-BY-4.0
+  - Apache-2.0

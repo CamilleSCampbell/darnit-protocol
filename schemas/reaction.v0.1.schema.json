@@ -163,6 +163,11 @@
           "type": "integer",
           "minimum": 50,
           "maximum": 1500
+        },
+        "method": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(:[a-z0-9][a-z0-9-]*)?$",
+          "description": "How the operator established the tier (DIP-0008), e.g. sms, paid_panel, cohort_code, personhood:world-id. Optional."
         }
       }
     },

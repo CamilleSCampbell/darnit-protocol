@@ -1,0 +1,158 @@
+{
+  "spec": "darnit.protocol/0.1.6",
+  "export": [
+    {
+      "reaction_id": "rx_0001",
+      "outcome": "ACCEPT",
+      "operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+      "events": [
+        {
+          "name": "gen_ai.evaluation.result",
+          "attributes": {
+            "gen_ai.evaluation.name": "darnit/funny-or-not/battery-v3",
+            "gen_ai.response.id": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "gen_ai.request.model": "provider-a/model-x",
+            "darnit.schema": "darnit.reaction/0.1",
+            "darnit.study_id": "funny-or-not/battery-v3",
+            "darnit.reaction_id": "rx_0001",
+            "darnit.task_type": "pairwise",
+            "darnit.prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa",
+            "darnit.slot": "A",
+            "darnit.model_version": "2026-11-20",
+            "darnit.verification_tier": 2,
+            "darnit.blind": true,
+            "darnit.outcome": "ACCEPT",
+            "darnit.scored": true,
+            "darnit.leaf_hash": "sha256:2beaee12525eb4007c438f2ca99d838ff8b206c793c213a5cd798ffcc12414f1",
+            "gen_ai.evaluation.score.value": 1.0,
+            "gen_ai.evaluation.score.label": "preferred",
+            "darnit.operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e"
+          }
+        },
+        {
+          "name": "gen_ai.evaluation.result",
+          "attributes": {
+            "gen_ai.evaluation.name": "darnit/funny-or-not/battery-v3",
+            "gen_ai.response.id": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "gen_ai.request.model": "provider-b/model-y",
+            "darnit.schema": "darnit.reaction/0.1",
+            "darnit.study_id": "funny-or-not/battery-v3",
+            "darnit.reaction_id": "rx_0001",
+            "darnit.task_type": "pairwise",
+            "darnit.prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa",
+            "darnit.slot": "B",
+            "darnit.model_version": "2026-10-02",
+            "darnit.verification_tier": 2,
+            "darnit.blind": true,
+            "darnit.outcome": "ACCEPT",
+            "darnit.scored": true,
+            "darnit.leaf_hash": "sha256:2beaee12525eb4007c438f2ca99d838ff8b206c793c213a5cd798ffcc12414f1",
+            "gen_ai.evaluation.score.value": 0.0,
+            "gen_ai.evaluation.score.label": "not_preferred",
+            "darnit.operator_id": "op:34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e"
+          }
+        }
+      ]
+    },
+    {
+      "reaction_id": "rx_0004",
+      "outcome": "FLAG",
+      "operator_id": null,
+      "events": [
+        {
+          "name": "gen_ai.evaluation.result",
+          "attributes": {
+            "gen_ai.evaluation.name": "darnit/funny-or-not/battery-v3",
+            "gen_ai.response.id": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+            "gen_ai.request.model": "provider-a/model-x",
+            "darnit.schema": "darnit.reaction/0.1",
+            "darnit.study_id": "funny-or-not/battery-v3",
+            "darnit.reaction_id": "rx_0004",
+            "darnit.task_type": "pairwise",
+            "darnit.prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa",
+            "darnit.slot": "A",
+            "darnit.model_version": "2026-11-20",
+            "darnit.verification_tier": 2,
+            "darnit.blind": true,
+            "darnit.outcome": "FLAG",
+            "darnit.scored": false,
+            "darnit.leaf_hash": "sha256:6c4ed17ca5a5e886e4c3134c9dc4ee779c04d9c20897523a992b3b073aa8be3c",
+            "gen_ai.evaluation.score.value": 1.0,
+            "gen_ai.evaluation.score.label": "preferred"
+          }
+        },
+        {
+          "name": "gen_ai.evaluation.result",
+          "attributes": {
+            "gen_ai.evaluation.name": "darnit/funny-or-not/battery-v3",
+            "gen_ai.response.id": "sha256:713f965b4e2bfde4bf9cbf8e61c9de5f398cfb1ebc1f60b7ad3db5cc5dc6873b",
+            "gen_ai.request.model": "provider-b/model-y",
+            "darnit.schema": "darnit.reaction/0.1",
+            "darnit.study_id": "funny-or-not/battery-v3",
+            "darnit.reaction_id": "rx_0004",
+            "darnit.task_type": "pairwise",
+            "darnit.prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa",
+            "darnit.slot": "B",
+            "darnit.model_version": "2026-10-02",
+            "darnit.verification_tier": 2,
+            "darnit.blind": true,
+            "darnit.outcome": "FLAG",
+            "darnit.scored": false,
+            "darnit.leaf_hash": "sha256:6c4ed17ca5a5e886e4c3134c9dc4ee779c04d9c20897523a992b3b073aa8be3c",
+            "gen_ai.evaluation.score.value": 0.0,
+            "gen_ai.evaluation.score.label": "not_preferred"
+          }
+        }
+      ]
+    }
+  ],
+  "import": {
+    "event": {
+      "name": "gen_ai.evaluation.result",
+      "attributes": {
+        "gen_ai.evaluation.name": "user-feedback",
+        "gen_ai.response.id": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d",
+        "gen_ai.evaluation.score.value": 1
+      }
+    },
+    "reaction": {
+      "schema": "darnit.reaction/0.1",
+      "reaction_id": "rx_fb_0001",
+      "study_id": "example-app/thumbs-v1",
+      "task": {
+        "type": "binary",
+        "prompt_id": "p_0001",
+        "prompt_hash": "sha256:c2526467aba9d97fd7a7e53fe4d6a00d4bd4b22509967b3618f11e9673ab22aa"
+      },
+      "outputs": [
+        {
+          "slot": "A",
+          "model": "provider-a/model-x",
+          "version": "2026-11-20",
+          "output_hash": "sha256:4c913e788653d564eb91e19a6b02f4d711256a6ead17784a5d04f6eae484ef8d"
+        }
+      ],
+      "signals": [
+        {
+          "type": "binary",
+          "value": true,
+          "t_ms": 2400
+        }
+      ],
+      "rater": {
+        "rater_hash": "hmac:abababababababababababababababababababababababababababababababab",
+        "kind": "human",
+        "verification_tier": 1
+      },
+      "consent": {
+        "scope": [
+          "aggregate"
+        ],
+        "version": "c-2026-12"
+      },
+      "blind": false,
+      "reveal_t_ms": null,
+      "created_at": "2026-12-11T12:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+name: DIP idea
+description: Suggest a change to the protocol before writing a full DIP
+title: "[DIP idea] "
+labels: ["dip"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What doesn't work today, with an example
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Rough proposal
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Fixed rules
+      options:
+        - label: Keeps "only a verified human can react" and "money never buys a score"
+          required: true
