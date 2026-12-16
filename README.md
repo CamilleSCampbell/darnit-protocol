@@ -11,7 +11,6 @@ It is the "yellow paper" to the darnit whitepaper. The whitepaper explains *why*
 Status: **v0.1 public draft. Feedback welcome.** Anything here can change through a DIP (see below).
 
 - See it running: [darnit Lab](https://darnit.ai/lab), with live rankings and preregistered studies
-- Read the why: *darnit: A Protocol for Verified Human Judgment of AI Character* (whitepaper, Dec 2026)
 - Play the games: [darnit.ai](https://darnit.ai)
 
 ---
