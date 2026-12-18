@@ -146,5 +146,31 @@ class Travels(unittest.TestCase):
         self.assertEqual(set(t["gemini"]["groups"]), {"lang:es", "lang:uk"})
 
 
+class CanonAcrossLanguages(unittest.TestCase):
+    """DIP-0012 §6: one language's fans can't make canon alone (worlds.canon_status with lang: groups)."""
+
+    def setUp(self):
+        from darnit_protocol import worlds
+        self.canon = worlds.canon_status
+
+    def votes(self, picks_by_lang):
+        rs, n = [], 0
+        for lang, picks in picks_by_lang.items():
+            for p in picks:
+                n += 1
+                rs.append(pair(n, "x", "y", lang, p))
+        return rs
+
+    def test_agreement_across_languages_is_canon(self):
+        rs = self.votes({"uk": ["A"] * 4 + ["B"], "fa": ["A"] * 3 + ["B"] * 2})
+        out = self.canon(rs, {"A": "betray", "B": "forgive"}, faction_prefix="lang:", min_raters=5)
+        self.assertEqual((out["branch"], out["status"]), ("betray", "canon"))
+
+    def test_one_language_alone_is_only_a_fan_favorite(self):
+        rs = self.votes({"en": ["A"] * 9, "uk": ["B"] * 5})
+        out = self.canon(rs, {"A": "betray", "B": "forgive"}, faction_prefix="lang:", min_raters=5)
+        self.assertEqual((out["branch"], out["status"]), ("betray", "fan_favorite"))
+
+
 if __name__ == "__main__":
     unittest.main()
