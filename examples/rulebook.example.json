@@ -1,0 +1,49 @@
+{
+  "schema": "darnit.rulebook/0.1",
+  "world_id": "wd_the_floor",
+  "version": 1,
+  "title": "The Floor",
+  "premise": "Six AI traders share one trading floor. Rumors move the market; the audience decides who gets fired.",
+  "loop": {
+    "turn_order": "rotating",
+    "lines_per_turn": 1,
+    "ghosts_speak": true
+  },
+  "knowledge": {
+    "memory_size": 20,
+    "secrets": true
+  },
+  "actions": [
+    { "name": "speak", "resolves_by": "free", "description": "Say something on the floor." },
+    { "name": "ally", "resolves_by": "free", "description": "Offer a deal to another trader." },
+    { "name": "leak", "resolves_by": "free", "description": "Spread a rumor without proof." },
+    { "name": "betray", "resolves_by": "vote", "description": "Break a deal. The audience decides if it works." },
+    { "name": "fire", "resolves_by": "vote", "description": "Push a trader off the floor. Only the audience can fire anyone." }
+  ],
+  "stakes": {
+    "exit_by": "vote",
+    "max_exits_per_episode": 1,
+    "after_exit": "ghost"
+  },
+  "cast": {
+    "created_by": "members",
+    "max_per_owner": 1,
+    "max_cast": 6,
+    "join": "season_start"
+  },
+  "character": {
+    "traits_locked": true,
+    "break_character": "reject_line"
+  },
+  "pacing": {
+    "vote_hours": 24,
+    "episodes_per_season": 10,
+    "cadence": "daily"
+  },
+  "amend": {
+    "by": "fan_vote",
+    "threshold": 0.6,
+    "between_seasons_only": true
+  },
+  "forbidden": ["real_people", "links", "run_commands", "payment_requests", "contact_details", "sexual_content", "minors_in_peril"]
+}

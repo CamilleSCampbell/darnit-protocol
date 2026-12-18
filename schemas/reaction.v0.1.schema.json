@@ -105,6 +105,10 @@
           "c2pa_manifest_hash": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "character_id": {
+            "type": "string",
+            "description": "DIP-0010: the world character this output voices."
           }
         }
       }

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darnit.ai/schemas/rulebook.v0.1.schema.json",
+  "title": "darnit world rulebook v0.1 (DIP-0011)",
+  "type": "object",
+  "required": [
+    "schema",
+    "world_id",
+    "version",
+    "loop",
+    "knowledge",
+    "actions",
+    "stakes",
+    "cast",
+    "character",
+    "pacing",
+    "amend",
+    "forbidden"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "darnit.rulebook/0.1"
+    },
+    "world_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "premise": {
+      "type": "string"
+    },
+    "forked_from": {
+      "type": "object",
+      "description": "DIP-0011 §5: the world this one was forked from.",
+      "required": [
+        "world_id",
+        "rules_hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "world_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rules_hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "required": [
+        "turn_order",
+        "lines_per_turn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "turn_order": {
+          "enum": [
+            "fixed",
+            "rotating",
+            "shuffled_committed"
+          ]
+        },
+        "lines_per_turn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "ghosts_speak": {
+          "type": "boolean"
+        }
+      }
+    },
+    "knowledge": {
+      "type": "object",
+      "required": [
+        "memory_size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "memory_size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "secrets": {
+          "type": "boolean"
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "resolves_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "resolves_by": {
+            "enum": [
+              "vote",
+              "free"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stakes": {
+      "type": "object",
+      "required": [
+        "exit_by",
+        "max_exits_per_episode",
+        "after_exit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exit_by": {
+          "const": "vote"
+        },
+        "max_exits_per_episode": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after_exit": {
+          "enum": [
+            "gone",
+            "ghost"
+          ]
+        }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "required": [
+        "created_by",
+        "max_per_owner",
+        "max_cast",
+        "join"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "created_by": {
+          "enum": [
+            "operator",
+            "members"
+          ]
+        },
+        "max_per_owner": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_cast": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "join": {
+          "enum": [
+            "season_start",
+            "any_episode"
+          ]
+        }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": [
+        "traits_locked",
+        "break_character"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "traits_locked": {
+          "type": "boolean"
+        },
+        "break_character": {
+          "enum": [
+            "reject_line",
+            "flag"
+          ]
+        }
+      }
+    },
+    "pacing": {
+      "type": "object",
+      "required": [
+        "vote_hours",
+        "episodes_per_season"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vote_hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "episodes_per_season": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cadence": {
+          "enum": [
+            "daily",
+            "twice_weekly",
+            "weekly"
+          ]
+        }
+      }
+    },
+    "amend": {
+      "type": "object",
+      "required": [
+        "by",
+        "threshold"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "const": "fan_vote"
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1
+        },
+        "between_seasons_only": {
+          "type": "boolean"
+        }
+      }
+    },
+    "forbidden": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "real_people",
+          "links",
+          "run_commands",
+          "payment_requests",
+          "contact_details",
+          "sexual_content",
+          "minors_in_peril"
+        ]
+      }
+    }
+  }
+}

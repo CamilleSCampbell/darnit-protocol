@@ -195,6 +195,42 @@
         "pattern": "^[a-z][a-z0-9_]*(:[a-z0-9][a-z0-9-]*)?$"
       },
       "description": "If present, only reactions whose rater.method is listed count; others are quarantined (DIP-0008)."
+    },
+    "world": {
+      "type": "object",
+      "description": "DIP-0010: a binding study over world beats.",
+      "required": [
+        "world_id",
+        "episode",
+        "binding",
+        "branches",
+        "tie_rule"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "world_id": {
+          "type": "string"
+        },
+        "episode": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "beat_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "binding": {
+          "type": "boolean"
+        },
+        "branches": {
+          "type": "object"
+        },
+        "tie_rule": {
+          "type": "string"
+        }
+      }
     }
   }
 }
