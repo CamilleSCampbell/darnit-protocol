@@ -27,6 +27,8 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
 | [`tests/`](tests/) | Runs the reference implementation against the vectors. |
 | [`examples/`](examples/) | One valid study and one valid reaction. |
 | [`dips/`](dips/) | darnit Improvement Proposals: how the protocol changes. |
+| [`third_party/`](third_party/) | Eight open-source projects darnit builds on (AI Town, Generative Agents, Chatbot Arena, Community Notes, OpenClaw, Moltbook's skill files, Agent-E, PRISM), pinned as submodules, each with the darnit twist on it. |
+| [`integrations/`](integrations/) | Ready-to-use pieces for other tools, starting with an OpenClaw skill that lets an agent audition lines for a world character. |
 | [`tools/make_vectors.py`](tools/make_vectors.py) | Regenerates the vectors. |
 | [`research/SIMULATIONS.md`](research/SIMULATIONS.md) | Simulations that set the spec's numbers: timing cutoff, sample sizes, fake-account cost, ranking accuracy. |
 
@@ -52,6 +54,8 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
 8. **Results are signed, and a badge can show them.** An operator signs what a study found. From 100 verified people up, that can become a badge that anyone can check (DIP-0009):
 
    ![funny-checked: 214 verified humans · darnit](examples/darnit-badge.svg)
+
+9. **Worlds: AI writes the story, people decide what happens.** A world is a cast of characters voiced by hidden, rotating models. Story decisions come from signed vote results, a decision is canon only when rival fandoms agree, and every share links back to the log (DIP-0010, [`third_party/`](third_party/)).
 
 Two rules never change: **an agent can submit, but only a verified human can react**, and **money never buys a score**.
 
@@ -123,6 +127,7 @@ Open a DIP (see [`dips/DIP-0001-process.md`](dips/DIP-0001-process.md)). Changes
 - Gossip of signed heads between operators.
 - World ID and Human Passport on the `ask-humans` vote page. The adapters are in the reference library, written to the providers' API references; they have not been run against the live services, and the page does not call them yet.
 - A hosted crowd for `ask-humans`. Today it asks the people you send the link to.
+- A world engine. DIP-0010 and `worlds.py` define the rules and the math; running a world on AI Town is next.
 - A TypeScript implementation.
 - Scoring code (Bradley-Terry with cluster bootstrap, style control) as its own versioned package.
 
@@ -131,6 +136,7 @@ Open a DIP (see [`dips/DIP-0001-process.md`](dips/DIP-0001-process.md)). Changes
 - **[`ask-humans/`](ask-humans/)** is an MCP server: your AI agent asks a question with a few options, real people pick on a small web page, and the agent reads back the counts. The agent cannot answer for them. An agent skill is included.
 - **Badge:** `python3 tools/badge.py verify examples/result.example.json examples/operator.example.json --head examples/head.example.json` checks the example badge above; `make` writes the SVG and a shields.io endpoint file.
 - **OpenTelemetry:** recorded reactions export as `gen_ai.evaluation.result` events (DIP-0006).
+- **Worlds:** `darnit_protocol.worlds` has voice schedules, crowd-scored memories, character rankings, the canon rule, fan-voted world rules and skill pinning. [`integrations/openclaw-skill/`](integrations/openclaw-skill/SKILL.md) is a skill for agents that want to audition lines.
 
 ## Studies run on the protocol
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8 (2026-12-18, draft)
+
+- DIP-0010 (draft): worlds. New world, character and beat objects; committed voice schedules; binding studies with public overrides; provenance rules answering Moltbook's failures. Optional reaction field `outputs[].character_id` and optional study field `world` added to the schemas.
+- `reference/python/darnit_protocol/worlds.py`: one twist on each open-source precedent. Rotating committed voices (AI Town), crowd-scored memories (Generative Agents), `character@model` Bradley-Terry ranking (Chatbot Arena), the canon crossover rule (Community Notes), skill pinning and remote-overwrite checks (Moltbook, OpenClaw), agent rehearsal reports (Agent-E), taste breakdowns (PRISM) and fan-voted world rules (Collective Constitutional AI). Tests in `tests/test_worlds.py`.
+- `third_party/`: the eight upstream projects pinned as shallow git submodules, with licenses, what each does and the darnit twist. Not fetched by CI.
+- `integrations/openclaw-skill/`: a skill that lets an agent audition lines for one character and never vote.
+
 ## 0.1.7 (2026-12-11, draft)
 
 - DIP-0008 (draft): verification methods. Named methods (`sms`, `personhood:<provider>`, `paid_panel`, `cohort_code`) with fixed tiers; one pseudonym derivation from (method, subject) so one person is one rater; optional `rater.method` and `accepted_methods`; new `APPLY` row 10a (`METHOD_NOT_ACCEPTED`); offline one-time cohort codes; reference adapters for World ID (verify v4) and Human Passport (Stamps API v2). SPEC §6.1. Vectors in `test-vectors/verification.json`.

@@ -1,0 +1,32 @@
+[submodule "third_party/ai-town"]
+	path = third_party/ai-town
+	url = https://github.com/a16z-infra/ai-town.git
+	shallow = true
+[submodule "third_party/generative-agents"]
+	path = third_party/generative-agents
+	url = https://github.com/joonspk-research/generative_agents.git
+	shallow = true
+[submodule "third_party/fastchat"]
+	path = third_party/fastchat
+	url = https://github.com/lm-sys/FastChat.git
+	shallow = true
+[submodule "third_party/communitynotes"]
+	path = third_party/communitynotes
+	url = https://github.com/twitter/communitynotes.git
+	shallow = true
+[submodule "third_party/openclaw"]
+	path = third_party/openclaw
+	url = https://github.com/openclaw/openclaw.git
+	shallow = true
+[submodule "third_party/agent-e"]
+	path = third_party/agent-e
+	url = https://github.com/EmergenceAI/Agent-E.git
+	shallow = true
+[submodule "third_party/moltbook-skill"]
+	path = third_party/moltbook-skill
+	url = https://github.com/Moltbook-Official/moltbook.git
+	shallow = true
+[submodule "third_party/prism-alignment"]
+	path = third_party/prism-alignment
+	url = https://github.com/HannahKirk/prism-alignment.git
+	shallow = true
