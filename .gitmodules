@@ -30,3 +30,7 @@
 	path = third_party/prism-alignment
 	url = https://github.com/HannahKirk/prism-alignment.git
 	shallow = true
+[submodule "third_party/concordia"]
+	path = third_party/concordia
+	url = https://github.com/google-deepmind/concordia.git
+	shallow = true

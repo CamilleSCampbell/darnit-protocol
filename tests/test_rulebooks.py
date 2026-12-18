@@ -140,5 +140,37 @@ class TestEpisode(unittest.TestCase):
             rbk.run_episode(RB, world(), SCENE, sched, Recorder(), people_pick("B"))
 
 
+class TestForks(unittest.TestCase):
+    def test_exact_copy_for_researchers(self):
+        child = rbk.fork_rulebook(RB, "wd_floor_replication")
+        self.assertEqual(child["forked_from"], {"world_id": "wd_the_floor", "rules_hash": rbk.rulebook_hash(RB), "version": 1})
+        self.assertEqual(rbk.fork_changes(child, RB), [])
+        self.assertEqual(rbk.rulebook_errors(child), [])
+
+    def test_remix_records_what_changed(self):
+        child = rbk.fork_rulebook(RB, "wd_floor_after_hours", {"pacing": {"cadence": "weekly"}, "stakes": {"after_exit": "gone"}},
+                                  title="The Floor: After Hours")
+        self.assertEqual(child["pacing"]["vote_hours"], 24, "unchanged keys are kept")
+        self.assertEqual(rbk.fork_changes(child, RB), ["pacing", "stakes"])
+
+    def test_a_fork_cannot_waive_the_fixed_rules(self):
+        with self.assertRaises(rbk.RuleViolation):
+            rbk.fork_rulebook(RB, "wd_bad", {"stakes": {"exit_by": "operator"}})
+        with self.assertRaises(rbk.RuleViolation):
+            rbk.fork_rulebook(RB, "wd_bad", {"forbidden": ["real_people"]})
+
+    def test_lineage(self):
+        child = rbk.fork_rulebook(RB, "wd_b")
+        grandchild = rbk.fork_rulebook(child, "wd_c", {"loop": {"lines_per_turn": 2}})
+        known = {rbk.rulebook_hash(RB): RB, rbk.rulebook_hash(child): child}
+        self.assertEqual(rbk.lineage(grandchild, known), ["wd_c", "wd_b", "wd_the_floor"])
+        tampered = copy.deepcopy(child)
+        tampered["pacing"]["vote_hours"] = 1
+        with self.assertRaises(rbk.RuleViolation):
+            rbk.lineage(grandchild, {rbk.rulebook_hash(RB): RB, rbk.rulebook_hash(child): tampered})
+        with self.assertRaises(rbk.RuleViolation):
+            rbk.lineage(grandchild, {})
+
+
 if __name__ == "__main__":
     unittest.main()

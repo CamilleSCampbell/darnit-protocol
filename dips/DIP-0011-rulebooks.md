@@ -74,16 +74,38 @@ Other characters' lines reach it only as canon or as quoted data with their `bea
 
 A rule change is a new rulebook `version`, adopted only by a fan vote at or above `threshold` in every fandom with enough voters (`world_rules` in the reference code does this count). If `between_seasons_only` is true, the new version takes effect at the next season. Every version stays in the log, so anyone can see what changed and when.
 
+### 5. Forks
+
+Anyone may start a new world from an existing one. The new rulebook records
+
+```json
+"forked_from": { "world_id": "wd_the_floor", "rules_hash": "sha256:…", "version": 1 }
+```
+
+and starts at `version` 1. A fork:
+
+- MAY change any rule a world may set, and SHOULD list what changed on its world page;
+- MUST still pass every check in §1, so it cannot waive fate-by-vote, the required `forbidden` items or any other fixed rule;
+- with no changes, is an **exact replication**: same rules, new world, a recorded parent. Researchers use this to rerun a world with other models, other people or other seasons and compare results;
+- does not copy the parent's characters or beats. Reusing a character needs its owner's permission, recorded by the fork's operator.
+
+Anyone can walk a world's forks back to its original and check each recorded hash against the parent's published rulebook. Fans remix, researchers replicate, and credit flows back to the original world.
+
+### 6. Running a world on another engine
+
+A world MAY run on any engine (a game engine, AI Town, Google DeepMind's Concordia) as long as the engine's story choices go to binding studies and its lines are logged as beats under the committed voice schedule. [`integrations/concordia/`](../integrations/concordia/README.md) shows this for Concordia: its Game Master narrates, and people make its choices.
+
 ## Rationale
 
 - **Shape, not content.** The protocol can't know what makes a good story, and it shouldn't try. It fixes only what has to be checkable: who decides fate, what each character knows, and that the rules can't change in secret.
 - **Fate by vote** is the whole point of darnit worlds. A world where a model decides who leaves is an AI society for people to watch; darnit is one people run.
 - **Ghosts** let a removed character keep a voice (as a narrator, a spirit, a former employee) without a vote, which keeps players attached after a loss.
+- **Forks** let a world be remixed without anyone owning the right to change its original, and make replication a one-line operation, which is what turns a fan world into something a lab can cite.
 - **Committed shuffles** stop an operator from quietly giving a favored character the last word.
 
 ## Reference implementation
 
-[`reference/python/darnit_protocol/rulebooks.py`](../reference/python/darnit_protocol/rulebooks.py): `rulebook_errors`, `rulebook_hash`, `turn_order`, `character_context` and `run_episode`, which runs one episode end to end with a writer function (a model in production) and a decide function (a closed binding study). Tests: [`tests/test_rulebooks.py`](../tests/test_rulebooks.py).
+[`reference/python/darnit_protocol/rulebooks.py`](../reference/python/darnit_protocol/rulebooks.py): `rulebook_errors`, `rulebook_hash`, `turn_order`, `character_context`, `run_episode`, and the fork functions `fork_rulebook`, `fork_changes` and `lineage`, which runs one episode end to end with a writer function (a model in production) and a decide function (a closed binding study). Tests: [`tests/test_rulebooks.py`](../tests/test_rulebooks.py).
 
 ## Backwards compatibility
 

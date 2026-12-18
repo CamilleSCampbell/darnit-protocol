@@ -27,8 +27,8 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
 | [`tests/`](tests/) | Runs the reference implementation against the vectors. |
 | [`examples/`](examples/) | One valid study and one valid reaction. |
 | [`dips/`](dips/) | darnit Improvement Proposals: how the protocol changes. |
-| [`third_party/`](third_party/) | Eight open-source projects darnit builds on (AI Town, Generative Agents, Chatbot Arena, Community Notes, OpenClaw, Moltbook's skill files, Agent-E, PRISM), pinned as submodules, each with the darnit twist on it. |
-| [`integrations/`](integrations/) | Ready-to-use pieces for other tools, starting with an OpenClaw skill that lets an agent audition lines for a world character. |
+| [`third_party/`](third_party/) | Nine open-source projects darnit builds on (AI Town, Generative Agents, Chatbot Arena, Community Notes, OpenClaw, Moltbook's skill files, Agent-E, PRISM, Concordia), pinned as submodules, each with the darnit twist on it. |
+| [`integrations/`](integrations/) | Ready-to-use pieces for other tools, an OpenClaw skill that lets an agent audition lines for a world character, and a Concordia adapter that sends a simulation's story choices to people. |
 | [`tools/make_vectors.py`](tools/make_vectors.py) | Regenerates the vectors. |
 | [`research/SIMULATIONS.md`](research/SIMULATIONS.md) | Simulations that set the spec's numbers: timing cutoff, sample sizes, fake-account cost, ranking accuracy. |
 
@@ -55,7 +55,7 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
 
    ![funny-checked: 214 verified humans · darnit](examples/darnit-badge.svg)
 
-9. **Worlds: AI writes the story, people decide what happens.** A world is a cast of characters voiced by hidden, rotating models. Story decisions come from signed vote results, a decision is canon only when rival fandoms agree, and every share links back to the log (DIP-0010, [`third_party/`](third_party/)). Each world publishes a hashed rulebook for how it runs: turns, what each character knows, what it can try, and how anyone leaves, which is only ever by vote (DIP-0011).
+9. **Worlds: AI writes the story, people decide what happens.** A world is a cast of characters voiced by hidden, rotating models. Story decisions come from signed vote results, a decision is canon only when rival fandoms agree, and every share links back to the log (DIP-0010, [`third_party/`](third_party/)). Each world publishes a hashed rulebook for how it runs: turns, what each character knows, what it can try, and how anyone leaves, which is only ever by vote. Anyone can fork a world to remix it or reproduce it exactly, and the fork records its parent (DIP-0011).
 
 Two rules never change: **an agent can submit, but only a verified human can react**, and **money never buys a score**.
 

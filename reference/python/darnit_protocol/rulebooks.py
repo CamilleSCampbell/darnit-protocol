@@ -144,3 +144,69 @@ def run_episode(rb, world, scene, schedule, write, decide, nonce=b""):
             c["memories"].append(canon_line)
     beats.append(_beat(wid, ep, seq, "scene", note=canon_line, canon=True))
     return beats, {"world_id": wid, "episode": ep + 1, "cast": cast, "canon": canon}
+
+
+# --- Forks (DIP-0011 §5) --------------------------------------------------------
+
+def _merge(base, changes):
+    out = dict(base)
+    for k, v in changes.items():
+        out[k] = _merge(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return out
+
+
+def fork_rulebook(parent, world_id, changes=None, title=None):
+    """Start a new world from an existing one.
+
+    The child records the parent's world_id, version and rules_hash, starts at
+    version 1, and applies `changes` (a partial rulebook, merged key by key).
+    With no changes it is an exact copy of the rules, which is how a researcher
+    reproduces a world. The rules no world may waive still apply to the child.
+    """
+    errs = rulebook_errors(parent)
+    if errs:
+        raise RuleViolation(f"parent rulebook is invalid: {errs[0]}")
+    base = {k: v for k, v in parent.items() if k not in ("forked_from", "title")}
+    child = _merge(base, changes or {})
+    child.update({
+        "world_id": world_id,
+        "version": 1,
+        "forked_from": {"world_id": parent["world_id"], "rules_hash": rulebook_hash(parent), "version": parent["version"]},
+    })
+    if title is not None:
+        child["title"] = title
+    errs = rulebook_errors(child)
+    if errs:
+        raise RuleViolation(errs[0])
+    return child
+
+
+def fork_changes(child, parent):
+    """Top-level rule sections where the child differs from its parent."""
+    skip = {"world_id", "version", "forked_from", "title", "premise"}
+    keys = (set(child) | set(parent)) - skip
+    return sorted(k for k in keys if child.get(k) != parent.get(k))
+
+
+def lineage(rulebook, known):
+    """Walk a rulebook's forks back to its original world.
+
+    `known` maps rules_hash -> rulebook. Returns the list of world_ids from the
+    given world to the root. Raises RuleViolation if a parent is missing or its
+    hash does not match what the child recorded.
+    """
+    chain, seen = [rulebook["world_id"]], set()
+    rb = rulebook
+    while "forked_from" in rb:
+        ref = rb["forked_from"]
+        parent = known.get(ref["rules_hash"])
+        if parent is None:
+            raise RuleViolation(f"parent {ref['world_id']} ({ref['rules_hash']}) is not known")
+        if rulebook_hash(parent) != ref["rules_hash"] or parent["world_id"] != ref["world_id"]:
+            raise RuleViolation(f"parent {ref['world_id']} does not match the recorded hash")
+        if ref["rules_hash"] in seen:
+            raise RuleViolation("fork cycle")
+        seen.add(ref["rules_hash"])
+        chain.append(parent["world_id"])
+        rb = parent
+    return chain
