@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (2026-12-18, draft)
+
+- DIP-0012 (draft): languages, from darnit's RQ12 study (Spanish, Ukrainian, Persian). Rater first language as `lang:` cohort labels; optional output fields `outputs[].lang` (BCP 47) and `outputs[].made_as` (`native`, `human_translated`, `machine_translated`, `literal`); fluency and funniness from separate raters; the 100-rater floor per language; language gap and "travels" (bridging across language groups); language-only world forks and canon across language communities. New standard signal `fluency`. Reference `languages.py`, tests in `tests/test_languages.py`.
+
 ## 0.1.8 (2026-12-18, draft)
 
 - DIP-0010 (draft): worlds. New world, character and beat objects; committed voice schedules; binding studies with public overrides; provenance rules answering Moltbook's failures. Optional reaction field `outputs[].character_id` and optional study field `world` added to the schemas.
