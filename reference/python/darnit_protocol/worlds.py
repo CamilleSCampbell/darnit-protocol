@@ -14,6 +14,7 @@ people. Standard library only. Callers pass reactions that APPLY accepted.
 | rehearsal_report | Agent-E | Agents rehearse episodes; their runs never count as votes |
 | taste_breakdown | PRISM | Results by opt-in taste, not demographics |
 | world_rules | Collective Constitutional AI / Polis | Fans vote a world's rules; the rulebook is hashed |
+| event_card_errors, must_pull_event, too_soon_by_model | (DIP-0010 §9) | Real news enters as a sourced fact card; people decide when it's too soon |
 """
 import math
 import re
@@ -306,3 +307,62 @@ def world_rules(statements, threshold=0.6, group_prefix="fandom:", min_voters=20
         if shares and min(shares) >= threshold:
             kept.append({"statement_id": s["statement_id"], "text": s["text"]})
     return {"rules": kept, "rules_hash": "sha256:" + sha256_hex(canonical(kept))}
+
+
+# --- Real-world events (DIP-0010 §9) --------------------------------------------
+
+TOO_SOON_FLOOR = 30      # distinct raters before "too soon" can pull an event
+TOO_SOON_SHARE = 0.25    # share of raters who said "too soon"
+
+
+def event_card_errors(beat):
+    """Why an event beat may not enter a world. Empty list = it may."""
+    errors = []
+    if beat.get("kind") != "event":
+        return ["kind must be event"]
+    ev = beat.get("event") or {}
+    src = ev.get("source") or {}
+    if not str(src.get("url", "")).startswith("https://"):
+        errors.append("source.url must be an https link to a published report")
+    if not src.get("publisher") or not src.get("published_at"):
+        errors.append("source needs publisher and published_at")
+    facts = ev.get("facts")
+    if not isinstance(facts, list) or not facts or not all(isinstance(f, str) and f.strip() for f in facts):
+        errors.append("facts must be a non-empty list of sentences from the source")
+    sev = ev.get("severity")
+    if sev == "grave":
+        errors.append("grave events (deaths, violence, abuse, disasters with casualties) never enter a world")
+    elif sev not in ("light", "serious"):
+        errors.append("severity must be light or serious")
+    if sev == "serious" and not ev.get("off_limits"):
+        errors.append("a serious event must name the people affected in off_limits")
+    return errors
+
+
+def too_soon_rate(reactions):
+    """(share of distinct raters who sent too_soon, number of distinct raters)."""
+    raters, soon = set(), set()
+    for r in reactions:
+        who = r["rater"]["rater_hash"]
+        raters.add(who)
+        if any(s["type"] == "too_soon" for s in r["signals"]):
+            soon.add(who)
+    n = len(raters)
+    return (len(soon) / n if n else 0.0), n
+
+
+def must_pull_event(reactions, floor=TOO_SOON_FLOOR, share=TOO_SOON_SHARE):
+    """True when enough people said "too soon" that the event's reactions come down."""
+    rate, n = too_soon_rate(reactions)
+    return n >= floor and rate >= share
+
+
+def too_soon_by_model(reactions):
+    """Share of reactions to each model's output that said "too soon": which AI knows when not to joke."""
+    shown, soon = defaultdict(int), defaultdict(int)
+    for r in reactions:
+        said = any(s["type"] == "too_soon" for s in r["signals"])
+        for o in r["outputs"]:
+            shown[o["model"]] += 1
+            soon[o["model"]] += said
+    return {m: round(soon[m] / shown[m], 4) for m in sorted(shown)}

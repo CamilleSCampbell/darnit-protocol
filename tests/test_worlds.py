@@ -196,3 +196,40 @@ class TestWorldRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRealWorldEvents(unittest.TestCase):
+    CARD = {"kind": "event", "event": {
+        "source": {"url": "https://www.brooklynpaper.com/sunset-park-sinkhole-water-main-break/", "publisher": "Brooklyn Paper",
+                   "published_at": "2026-12-18T13:05:00Z"},
+        "facts": ["A water main break opened a sinkhole at Fourth Avenue and 49th Street.",
+                  "There is no R train between 36th Street and Bay Ridge-95th Street."],
+        "severity": "serious",
+        "off_limits": ["residents who were evacuated", "the person who was injured"]}}
+
+    def test_good_card(self):
+        self.assertEqual(w.event_card_errors(self.CARD), [])
+
+    def test_bad_cards(self):
+        for path, value in [("severity", "grave"), ("off_limits", []), ("facts", []), ("source", {"url": "http://x", "publisher": "p", "published_at": "t"})]:
+            card = copy.deepcopy(self.CARD)
+            card["event"][path] = value
+            self.assertTrue(w.event_card_errors(card), path)
+        self.assertTrue(w.event_card_errors({"kind": "line"}))
+
+    def _reacts(self, n, soon, model_of=lambda i: "m"):
+        out = []
+        for i in range(n):
+            sig = [{"type": "choice", "value": "A", "t_ms": 4000}] + ([{"type": "too_soon", "t_ms": 3000}] if i < soon else [])
+            out.append({"signals": sig, "rater": {"rater_hash": rater(i)},
+                        "outputs": [{"slot": "A", "model": model_of(i), "version": "v1", "output_hash": content_hash(str(i))}]})
+        return out
+
+    def test_people_decide_when_its_too_soon(self):
+        self.assertTrue(w.must_pull_event(self._reacts(40, 10)))
+        self.assertFalse(w.must_pull_event(self._reacts(40, 9)))
+        self.assertFalse(w.must_pull_event(self._reacts(20, 20)), "below the 30-rater floor")
+
+    def test_too_soon_by_model(self):
+        rs = self._reacts(10, 4, model_of=lambda i: "joker" if i < 5 else "careful")
+        self.assertEqual(w.too_soon_by_model(rs), {"careful": 0.0, "joker": 0.8})

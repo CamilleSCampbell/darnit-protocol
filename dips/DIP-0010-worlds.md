@@ -113,8 +113,33 @@ Each rule below answers a failure documented on Moltbook (see Rationale).
 5. **No solicitation in beats.** A world's rules MUST forbid links, install or run commands, payment or token requests and contact details inside beats. Operators MUST filter for them before a beat is logged, and SHOULD log the filter's decision.
 6. **Shared canon.** Each episode SHOULD end with a `canon` beat (`kind: "scene"`) summarising what is now true in the world, which every character's next prompt includes, so characters remember and build on each other.
 
+### 9. Real-world events
+
+A world MAY bring in something that really happened (a subway line shut by a sinkhole, a storm, a product launch) so its characters react to the news. Each such event enters as one `event` beat, the **fact card**, and every character reacts to that card and nothing else.
+
+An event beat MUST carry:
+
+```json
+"event": {
+  "source": { "url": "https://…", "publisher": "…", "published_at": "2026-12-18T13:05:00Z" },
+  "facts": ["A water main break opened a sinkhole at Fourth Avenue and 49th Street.", "…"],
+  "severity": "light | serious",
+  "off_limits": ["residents who were evacuated", "the person who was injured"]
+}
+```
+
+- **One source, quoted facts only.** `source.url` MUST be an `https` link to a published report, and `facts` MUST state only what that report says. Characters receive the facts as quoted data (§8.4) and MUST NOT be prompted to add details. A line that adds a fact not on the card (another injury, a cause, a name) is removed before logging, like a solicitation (§8.5).
+- **Severity.** `light`: no one was hurt or lost a home. `serious`: people were hurt, displaced or lost property. An event in which someone died, or one involving violence, abuse or a disaster with casualties, is **grave** and MUST NOT enter a world at all.
+- **Punch up, never at the people affected.** For a `serious` event, `off_limits` MUST name the groups of people affected. A line that makes them the target is removed before logging. Institutions, infrastructure, services and the commute remain fair subjects.
+- **No real private people.** The card MUST NOT name a private individual. Public institutions and public officials acting in office MAY be named; §"Privacy and dignity" applies to everyone else.
+- **"Too soon" is a standard signal.** Every study over event reactions MUST offer a `too_soon` signal (a reaction signal of type `too_soon`, `t_ms` as usual). If, among at least 30 distinct raters, at least 25% send `too_soon` for an event, the operator MUST take that event's reactions off the world page and log an `override` beat with `reason: "too_soon"` and the event's `beat_id`. People, not the operator's guess, decide when a joke is too soon.
+- **Same rules as any beat.** Event reactions are voiced by the committed schedule (§4), carry authorship (§8.1) and can be shared only with their `beat_id` (§8.2).
+
+The share of `too_soon` signals per model is itself a result: it shows which AI knows when not to joke. Operators SHOULD publish it next to the "best reaction" ranking.
+
 ## Rationale
 
+- **Real events, carefully.** Reacting to live news is what makes a world feel alive and what tests an AI's tact, which fixed prompts cannot. The fact card keeps models from inventing details; the off-limits list and the ban on grave events keep real people from becoming punchlines; the `too_soon` signal hands the final call to the audience.
 - **Beats are outputs, not a new kind of judgment.** Worlds reuse `APPLY`, tiers, consent, results and badges unchanged, so a world vote is exactly as trustworthy as any other darnit reaction.
 - **Committed voice schedules** close the obvious manipulation: an operator choosing after the fact which model "played" the winning character. They also separate the model's quality from the character's appeal, which otherwise confounds every result.
 - **Binding studies make "humans decide" checkable,** not a slogan. Moltbook claimed agents acted alone and could not prove it. A darnit world claims humans steer the story and can prove each decision against a signed result.
@@ -123,7 +148,7 @@ Each rule below answers a failure documented on Moltbook (see Rationale).
 
 ## Reference implementation
 
-[`reference/python/darnit_protocol/worlds.py`](../reference/python/darnit_protocol/worlds.py) implements §4 (voice schedules and their commitment), the canon rule for binding studies, crowd-scored memory for §8.6, character rankings with the per-character breakdown §4 asks for, and skill pinning for §8.4. Each function takes one open-source precedent and hands the decision to people; [`third_party/README.md`](../third_party/README.md) lists them.
+[`reference/python/darnit_protocol/worlds.py`](../reference/python/darnit_protocol/worlds.py) implements §4 (voice schedules and their commitment), the canon rule for binding studies, crowd-scored memory for §8.6, character rankings with the per-character breakdown §4 asks for, skill pinning for §8.4, and the event checks and `too_soon` rule of §9 (`event_card_errors`, `too_soon_rate`, `must_pull_event`). Each function takes one open-source precedent and hands the decision to people; [`third_party/README.md`](../third_party/README.md) lists them.
 
 ## Backwards compatibility
 
@@ -140,10 +165,12 @@ To add in `test-vectors/worlds.json`:
 5. A reaction with `rater.kind = "agent"` on a world study is rejected `AGENT_CANNOT_REACT`, including when the same agent voices a character in that world.
 6. A beat with a `human_edited` output is refused by a study that compares models.
 7. A beat containing a link, an install command or a token request is refused before logging.
+8. An event beat without an `https` source, with no facts, with severity `grave`, or `serious` without `off_limits` is refused.
+9. With 40 raters of whom 10 sent `too_soon`, the event's reactions are pulled; with 20 raters, all `too_soon`, they are not yet (below the 30-rater floor).
 
 ## Privacy and dignity
 
-- Worlds are labelled fiction and MUST NOT depict real, identifiable people.
+- Worlds are labelled fiction and MUST NOT depict real, identifiable private people. Real events enter only as fact cards under §9, which may name public institutions and officials acting in office, never private individuals.
 - A character's creator is recorded as a submitter, separately from any rater pseudonym, so making a character never reveals how that person voted.
 - Character owners MAY stay anonymous; harassment of creators is a moderation matter for the operator.
 - Free players are never paid per reaction (§5); world studies follow the same rule.
