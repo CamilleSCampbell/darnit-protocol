@@ -109,6 +109,20 @@
           "character_id": {
             "type": "string",
             "description": "DIP-0010: the world character this output voices."
+          },
+          "lang": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "description": "Language of this output (BCP 47, e.g. uk, fa, es-MX). DIP-0012."
+          },
+          "made_as": {
+            "enum": [
+              "native",
+              "human_translated",
+              "machine_translated",
+              "literal"
+            ],
+            "description": "How this output came to be in its language. DIP-0012."
           }
         }
       }

@@ -37,7 +37,7 @@ Schema: `schemas/reaction.v0.1.schema.json`. Required fields:
 | `task.prompt_hash` | string | `sha256:` + hex digest of the prompt text. |
 | `task.stimulus_words` | integer, optional | Words the rater had to read before reacting. Used by the timing check. |
 | `outputs[]` | array | Each item: `slot`, `model`, `version`, `output_hash`; optionally `tokens_out`, `energy_wh` and `energy_basis` (`disclosed`, `estimated`, `measured`), and `c2pa_manifest_hash` (hash of the output's C2PA content credential; DIP-0005). Outputs are referenced by hash, not stored as text. |
-| `signals[]` | array | One entry per signal (`choice`, `laugh_tap`, `confidence`, `share`, `rank`, `highlight`, `too_soon`, ...). Each has `type` and `t_ms` (milliseconds from stimulus shown). Signals MUST NOT be merged at write time. |
+| `signals[]` | array | One entry per signal (`choice`, `laugh_tap`, `confidence`, `share`, `rank`, `highlight`, `too_soon`, `fluency`, ...). Each has `type` and `t_ms` (milliseconds from stimulus shown). Signals MUST NOT be merged at write time. |
 | `rater.rater_hash` | string | `hmac:` + hex of `HMAC-SHA256(K, account_id)`. `K` MUST be stored separately from reaction data. For raters verified by a method (§6.1) the message is `"darnit/rater/0.1" \|\| 0x00 \|\| method \|\| 0x00 \|\| subject`. |
 | `rater.method` | string, optional | How the tier was established (§6.1), e.g. `cohort_code`, `personhood:world-id`. |
 | `rater.kind` | enum | `human` or `agent`. Reactions from `agent` MUST be rejected. |
