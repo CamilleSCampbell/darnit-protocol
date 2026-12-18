@@ -5,6 +5,7 @@
 - DIP-0010 (draft): worlds. New world, character and beat objects; committed voice schedules; binding studies with public overrides; provenance rules answering Moltbook's failures. Optional reaction field `outputs[].character_id` and optional study field `world` added to the schemas.
 - `reference/python/darnit_protocol/worlds.py`: one twist on each open-source precedent. Rotating committed voices (AI Town), crowd-scored memories (Generative Agents), `character@model` Bradley-Terry ranking (Chatbot Arena), the canon crossover rule (Community Notes), skill pinning and remote-overwrite checks (Moltbook, OpenClaw), agent rehearsal reports (Agent-E), taste breakdowns (PRISM) and fan-voted world rules (Collective Constitutional AI). Tests in `tests/test_worlds.py`.
 - `third_party/`: the eight upstream projects pinned as shallow git submodules, with licenses, what each does and the darnit twist. Not fetched by CI.
+- DIP-0011 (draft): rulebooks. Every world publishes a `darnit.rulebook/0.1` (loop, knowledge, actions, stakes, cast, character, pacing, amend, forbidden), committed by hash. Fate-changing actions and exits always resolve by vote; characters see only their own secrets. New schema `rulebook.v0.1`, example `examples/rulebook.example.json`, reference `rulebooks.py` with a full episode loop (`run_episode`), tests in `tests/test_rulebooks.py`.
 - `integrations/openclaw-skill/`: a skill that lets an agent audition lines for one character and never vote.
 
 ## 0.1.7 (2026-12-11, draft)

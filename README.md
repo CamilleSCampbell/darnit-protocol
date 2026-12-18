@@ -21,7 +21,7 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
 | Path | What it is |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | The protocol: reaction and study objects, the `APPLY` state transition function, attention budget, verification tiers, preregistration, ledger hashing, signed heads, privacy rules. |
-| [`schemas/`](schemas/) | JSON Schemas for a reaction (`reaction.v0.1`), a study (`study.v0.1`), an operator record (`operator.v0.1`), a signed head (`head.v0.1`) and a signed result (`result.v0.1`). |
+| [`schemas/`](schemas/) | JSON Schemas for a reaction (`reaction.v0.1`), a study (`study.v0.1`), an operator record (`operator.v0.1`), a signed head (`head.v0.1`), a signed result (`result.v0.1`) and a world rulebook (`rulebook.v0.1`). |
 | [`reference/python/darnit_protocol/`](reference/python/darnit_protocol/) | Reference implementation, Python standard library only (signing needs `cryptography`): schema checks, `APPLY`, Merkle trees, inclusion proofs, chain heads, commitments, bridging score, attestation export, OpenTelemetry mapping, operator records, signed heads and equivocation checks, verification methods, signed results and badges. |
 | [`test-vectors/`](test-vectors/) | Sample inputs with the correct answers. Any implementation, in any language, should produce the same outcomes and the same hashes. |
 | [`tests/`](tests/) | Runs the reference implementation against the vectors. |
@@ -55,7 +55,7 @@ Status: **v0.1 public draft. Feedback welcome.** Anything here can change throug
 
    ![funny-checked: 214 verified humans · darnit](examples/darnit-badge.svg)
 
-9. **Worlds: AI writes the story, people decide what happens.** A world is a cast of characters voiced by hidden, rotating models. Story decisions come from signed vote results, a decision is canon only when rival fandoms agree, and every share links back to the log (DIP-0010, [`third_party/`](third_party/)).
+9. **Worlds: AI writes the story, people decide what happens.** A world is a cast of characters voiced by hidden, rotating models. Story decisions come from signed vote results, a decision is canon only when rival fandoms agree, and every share links back to the log (DIP-0010, [`third_party/`](third_party/)). Each world publishes a hashed rulebook for how it runs: turns, what each character knows, what it can try, and how anyone leaves, which is only ever by vote (DIP-0011).
 
 Two rules never change: **an agent can submit, but only a verified human can react**, and **money never buys a score**.
 
@@ -127,7 +127,7 @@ Open a DIP (see [`dips/DIP-0001-process.md`](dips/DIP-0001-process.md)). Changes
 - Gossip of signed heads between operators.
 - World ID and Human Passport on the `ask-humans` vote page. The adapters are in the reference library, written to the providers' API references; they have not been run against the live services, and the page does not call them yet.
 - A hosted crowd for `ask-humans`. Today it asks the people you send the link to.
-- A world engine. DIP-0010 and `worlds.py` define the rules and the math; running a world on AI Town is next.
+- A world engine. DIP-0010, DIP-0011, `worlds.py` and `rulebooks.py` define the rules, the math and the episode loop; running a world on AI Town is next.
 - A TypeScript implementation.
 - Scoring code (Bradley-Terry with cluster bootstrap, style control) as its own versioned package.
 
